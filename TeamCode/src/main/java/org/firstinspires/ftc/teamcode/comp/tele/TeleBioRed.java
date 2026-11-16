@@ -1,0 +1,310 @@
+
+package org.firstinspires.ftc.teamcode.comp.tele;
+
+import com.pedropathing.follower.Follower;
+import com.pedropathing.geometry.Pose;
+import com.qualcomm.robotcore.eventloop.opmode.OpMode;
+import com.qualcomm.robotcore.eventloop.opmode.TeleOp;
+import com.qualcomm.robotcore.hardware.DcMotorEx;
+import com.qualcomm.robotcore.hardware.Servo;
+import com.qualcomm.robotcore.util.Range;
+
+import org.firstinspires.ftc.robotcore.external.Telemetry;
+import org.firstinspires.ftc.robotcore.external.navigation.CurrentUnit;
+import org.firstinspires.ftc.teamcode.configs.Configuration;
+import org.firstinspires.ftc.teamcode.configs.LaunchSystem;
+import org.firstinspires.ftc.teamcode.pedroPathing.Constants;
+
+@TeleOp
+public class TeleBioRed extends OpMode {
+    private Follower follower;
+    private LaunchSystem launchSystem;
+    private Configuration config;
+
+    public static Pose startPose;
+    public enum State { PIKCUP, LAUNCH }
+    public State state = State.PIKCUP;
+
+    public static double angle = 0.1;
+    public static double speed = 1500;
+    public boolean idle = true;
+    public static Servo marco;
+
+    public static boolean testing = false;
+    public static double angleOffset = 0;
+
+    @Override
+    public void init() {
+        follower = Constants.createFollower(hardwareMap);
+        follower.setStartingPose(new Pose(9, 9, Math.toRadians(180)));
+        follower.update();
+        config = new Configuration(hardwareMap);
+        if(follower.getPose().getY()<70)
+            launchSystem = new LaunchSystem(config, LaunchSystem.redHiveUp);
+        else
+            launchSystem = new LaunchSystem(config, LaunchSystem.redHiveDown);
+        this.marco = config.marco;
+        angleOffset = 0;
+    }
+
+    @Override
+    public void start() {
+        follower.startTeleOpDrive();
+    }
+
+    @Override
+    public void loop() {
+        follower.update();
+
+        follower.setTeleOpDrive(
+                -gamepad1.left_stick_y,
+                -gamepad1.left_stick_x,
+                -gamepad1.right_stick_x * 0.5,
+                true
+        );
+
+        if (gamepad1.shareWasPressed())
+            testing = !testing;
+
+        // Update Turret and Shooting Logic
+        stateMachine();
+
+        launchSystem.updateTurret(
+                follower.getPose(),
+                follower.getVelocity().getXComponent(),
+                follower.getVelocity().getYComponent()
+        );
+
+        // Turret offset controls
+        if (gamepad1.bWasPressed())
+            launchSystem.adjustOffset(4);
+
+        if (gamepad1.xWasPressed())
+            launchSystem.adjustOffset(-4);
+
+        // Speed controls
+        if (gamepad1.dpadUpWasPressed())
+            speed += 50;
+
+        if (gamepad1.dpadDownWasPressed())
+            speed -= 50;
+
+        // Hood angle controls
+        if (gamepad1.dpadRightWasPressed()) {
+            if (testing) {
+                angle += 0.02;
+            } else {
+                angleOffset += 0.02;
+            }
+        }
+
+        if (gamepad1.dpadLeftWasPressed()) {
+            if (testing) {
+                angle -= 0.02;
+            } else {
+                angleOffset -= 0.02;
+            }
+        }
+
+        // Limit servo position
+        angle = Range.clip(angle, 0.0, 0.22);
+
+        if (config.intakeMotor.isOverCurrent())
+            gamepad1.rumbleBlips(3);
+
+        if(gamepad1.rightBumperWasPressed()) {
+            follower.setPose(new Pose(9, 9, Math.toRadians(180)));
+            launchSystem.manualZeroTurret();
+        }
+
+        double currentDist =
+                launchSystem.returnDistance(follower.getPose());
+        if(follower.getPose().getY()<70) {
+            speedCalculator(
+                    currentDist,
+                    follower.getVelocity().getXComponent(),
+                    follower.getVelocity().getYComponent(),
+                    follower.getPose(),
+                    LaunchSystem.redHiveUp
+            );
+        }
+        else{
+            speedCalculator(
+                    currentDist,
+                    follower.getVelocity().getXComponent(),
+                    follower.getVelocity().getYComponent(),
+                    follower.getPose(),
+                    LaunchSystem.redHiveDown
+            );
+        }
+        // Servo control
+        if (!launchSystem.isLaunching()) {
+            if (testing) {
+                marco.setPosition(angle);
+            } else {
+                marco.setPosition(angleCalculator(currentDist));
+            }
+        }
+
+        displayData();
+    }
+
+    public void stateMachine() {
+        if (gamepad1.aWasPressed()) {
+            launchSystem.toggleTracking();
+            if (follower.getPose().getY() < 70)
+                launchSystem = new LaunchSystem(config, LaunchSystem.redHiveUp);
+            else
+                launchSystem = new LaunchSystem(config, LaunchSystem.redHiveDown);
+        }
+
+        switch (state) {
+            case PIKCUP:
+                if (gamepad1.leftBumperWasPressed())
+                    idle = !idle;
+
+                if (idle)
+                    launchSystem.idle();
+                else
+                    launchSystem.fullStop();
+
+                if (gamepad1.left_trigger > 0.1)
+                    config.intakeMotor.setPower(gamepad1.left_trigger);
+                else if (gamepad1.right_trigger > 0.2)
+                    config.intakeMotor.setPower(-gamepad1.right_trigger);
+                else
+                    config.intakeMotor.setPower(0);
+
+                if (gamepad1.yWasPressed()) {
+                    state = State.LAUNCH;
+                    launchSystem.start(speed);
+                }
+                break;
+
+            case LAUNCH:
+                if (launchSystem.update(
+                        launchSystem.returnDistance(follower.getPose()),
+                        speed
+                )) {
+                    state = State.PIKCUP;
+                    gamepad1.rumbleBlips(3);
+                }
+                break;
+        }
+    }
+
+    public void displayData() {
+        telemetry.addData("--- TURRET ---", "");
+        telemetry.addData(
+                "Mode",
+                launchSystem.isTracking() ? "AUTO-AIM" : "MANUAL/RESET"
+        );
+        telemetry.addData(
+                "Target Deg",
+                "%.2f",
+                launchSystem.getTargetDeg(follower.getPose())
+        );
+        telemetry.addData(
+                "Current Deg",
+                "%.2f",
+                launchSystem.getCurrentDeg()
+        );
+        telemetry.addData("Offset (Ticks)", launchSystem.turretOffsetDeg);
+
+        telemetry.addData("--- LOCALIZATION ---", "");
+        telemetry.addData(
+                "Heading",
+                "%.2f Deg",
+                Math.toDegrees(follower.getPose().getHeading())
+        );
+        telemetry.addData("x", follower.getPose().getX());
+        telemetry.addData("y", follower.getPose().getY());
+        telemetry.addData(
+                "distance",
+                launchSystem.returnDistance(follower.getPose())
+        );
+
+        telemetry.addData("--- FLYWHEEL ---", "");
+        telemetry.addData("Servo angle", angle);
+        telemetry.addData("Angle offset", angleOffset);
+        telemetry.addData("Velocity", "%.0f / %.0f",
+                launchSystem.getVelocity(), speed);
+
+        double velocityRPM=(launchSystem.getVelocity()*60)/28;
+        double speedRPM=(speed*60)/28;
+        Telemetry.Item velocity = telemetry.addData("Velocity", "%.0f RPM / %.0f RPM",
+                velocityRPM, speedRPM);
+
+        /**/
+        telemetry.addData("Amperi Motor1: ",
+                config.launchMotor1.getCurrent(CurrentUnit.AMPS));
+        telemetry.addData("Amperi Motor2: ",
+                config.launchMotor2.getCurrent(CurrentUnit.AMPS));
+
+        telemetry.addData("Volti Motor1: ",
+                config.launchMotor1.getMode());
+        telemetry.addData("Volti Motor2: ",
+                config.launchMotor2.getMode());
+
+        telemetry.addData(
+                "Current",
+                config.intakeMotor.getCurrent(CurrentUnit.AMPS)
+        );
+        telemetry.addData("Testing", testing);
+        telemetry.addData("lm1:", launchSystem.getVelocity1());
+        telemetry.addData("lm2:", launchSystem.getVelocity2());
+        telemetry.addData("lm1 power:", config.launchMotor1.getPower());
+
+        telemetry.update();
+    }
+
+    public static double angleCalculator(double x) {
+        if (!testing)
+            angle = 0.000208333*x*x-0.00916667*x+0.16+ angleOffset;
+
+        angle = Range.clip(angle, 0.0, 0.22);
+        return angle;
+    }
+
+    public static double speedVelocityGain = 3;
+
+    public static void speedCalculator(double x) {
+        speed = -0.833333*x*x+69.16667*x+1040+50;
+        LaunchSystem.idleVelocity = speed;
+    }
+
+    public static void speedCalculator(
+            double x,
+            double robotVelX,
+            double robotVelY,
+            Pose robotPose,
+            Pose goalPose
+    ) {
+        if (!testing)
+            speed = -0.833333*x*x+69.16667*x+1040+50;
+
+        double dx = goalPose.getX() - robotPose.getX();
+        double dy = goalPose.getY() - robotPose.getY();
+        double dist = Math.hypot(dx, dy);
+
+        if (dist > 0) {
+            double velTowardGoal =
+                    (robotVelX * dx + robotVelY * dy) / dist;
+
+            speed -= velTowardGoal * speedVelocityGain;
+        }
+
+        LaunchSystem.idleVelocity = speed - speedDifference;
+        speed = Range.clip(speed, 1000, 5000);
+    }
+
+    public static double speedDifference = 0;
+
+    public Pose getPose() {
+        return follower.getPose();
+    }
+}
+
+//2600 lm1  &  2800 lm2 fara nimic
+
+

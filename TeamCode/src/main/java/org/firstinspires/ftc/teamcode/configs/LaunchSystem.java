@@ -1,5 +1,6 @@
 package org.firstinspires.ftc.teamcode.configs;
 
+//import com.bylazar.configurables.annotations.Configurable;
 import com.bylazar.configurables.annotations.Configurable;
 import com.qualcomm.robotcore.hardware.DcMotor;
 import com.qualcomm.robotcore.hardware.DcMotorEx;
@@ -22,8 +23,8 @@ public class LaunchSystem {
     // PERSISTENCE: Saved from Auto.stop()
     public static double lastSavedPosition = 0;
 
-    public static double holdBall = 0.37, middleBall = 0.69, passBall = 0.62;
-
+    public static double holdBall = 0.37, middleBall = 0.69, passBall = 0.5;
+    //0.37, 0.62 -> Decode Values
     // --- PID Constants ---
     public static double turretP = 0.017;
     public static double turretI = 0.005;
@@ -38,9 +39,9 @@ public class LaunchSystem {
 
 
     // --- Gearing Logic (REV Through-Bore 8192 TPR | 190/30 Ratio) ---
-    private final double TICKS_PER_DEGREE = (8192.0 * (190.0 / 35.0)) / 360.0;
+    private final double TICKS_PER_DEGREE = (8192.0 * (154.0 / 36.0)) / 360.0;
 
-    public double turretOffsetDeg = 0;
+    public static double turretOffsetDeg = 0; 
     public double turretOffsetDegPurple = 0;
     private boolean trackingEnabled = false;
     private boolean isResetting = false;
@@ -56,15 +57,23 @@ public class LaunchSystem {
     private double estimateFlightTime(double distance) {
         return distance / BALL_HORIZONTAL_SPEED_IPS;
     }
-
+    // DECODE
     public static final Pose blueGoalPose = new Pose(0, 144);
     public static final Pose redGoalPose = new Pose(144, 144);
     public static final Pose redpurpleGoalPose = new Pose(75,(-139)); // First Robotics Initiative - FRI Cybermoon
     public static final Pose redpurpleGoalPoseAuto = new Pose(82,4); // First Robotics Initiative - FRI Cybermoon
     public static final Pose bluepurpleGoalPose = new Pose(70,(-131)); // First Robotics Initiative - FRI Cybermoon
     public static final Pose bluePurpleGoalPoseAuto = new Pose(64,4); // First Robotics Initiative - FRI Cybermoon
-
     private Pose goalPose = blueGoalPose;
+
+    //BIOBUZZ
+    public static final Pose redHiveUp = new Pose(59, 58);
+    public static final Pose redHiveDown = new Pose(59, 85);
+    public static final Pose blueHiveUp = new Pose(85, 85);
+    public static final Pose blueHiveDown = new Pose(85, 58);
+
+
+
 
     public LaunchSystem(Configuration config, Pose pose) {
         this.lm1 = config.launchMotor1;
@@ -74,6 +83,8 @@ public class LaunchSystem {
         this.marco = config.marco;
         this.goalPose = pose;
 
+//        if(lm1==null) throw new RuntimeException("lm1!!!");
+//        if(lm2==null) throw new RuntimeException("lm2!!!");
         // CRITICAL: Decouple Power and Data
         this.turretMotor = config.turretMotor;
         this.turretEncoderPort = config.frontLeftMotor; // Encoder is here
@@ -124,10 +135,10 @@ public class LaunchSystem {
 
             double rawTarget = betterNormalize(fieldAngle - robotHeading);
 
-            if (rawTarget > 190) {
-                targetDeg = 190;//250
-            } else if (rawTarget < -170) {
-                targetDeg = -170;//-110
+            if (rawTarget > 210) {
+                targetDeg = 210;//250
+            } else if (rawTarget < -150) {
+                targetDeg = -150;//-110
             } else {
                 targetDeg = rawTarget;
             }
@@ -184,10 +195,10 @@ public class LaunchSystem {
 
             double rawTarget = betterNormalize(fieldAngle - robotHeading);
 
-            if (rawTarget > 190) {
+            if (rawTarget > 210) {
                 targetDeg = 190;//250
-            } else if (rawTarget < -170) {
-                targetDeg = -170;//-110
+            } else if (rawTarget < -150) {
+                targetDeg = -130;//-110
             } else {
                 targetDeg = rawTarget;
             }
@@ -266,7 +277,7 @@ public class LaunchSystem {
         im.setPower(0);
 
         lm1.setVelocity(idleVelocity);
-        lm2.setVelocity(idleVelocity);
+//        lm2.setVelocity(idleVelocity);
     }
 
     public boolean update(double distance, double currentDynamicSpeed) {
@@ -274,9 +285,9 @@ public class LaunchSystem {
         if (!isLaunching) return true;
 
         lm1.setVelocity(currentDynamicSpeed);
-        lm2.setVelocity(currentDynamicSpeed);
+//        lm2.setVelocity(currentDynamicSpeed);
         this.currentTargetVelocity = currentDynamicSpeed;
-
+//
         if (!speedReached && getVelocity() >= currentTargetVelocity - 30) {
             speedReached = true;
             launchTimer.reset();
@@ -288,25 +299,25 @@ public class LaunchSystem {
             if (distance < 120) {
                 recoilCompensation = launchTimer.seconds() * recoilMult; // grows over time
             }
-            marco.setPosition(Range.clip(marco.getPosition() - recoilCompensation, 0, 0.85));
+            marco.setPosition(Range.clip(marco.getPosition(), 0, 0.5));
 
             if (launchTimer.milliseconds() > 50) {     //was 100x
                 stopper.setPosition(passBall);
                 if (distance <= 90) {
                     im.setPower(0.7);
-                    recoilMult = 0.014;
+//                    recoilMult = 0.014;
                 }
                 if (distance <= 120 && distance >90) {
                     im.setPower(0.7);
-                    recoilMult = 0.018;
+//                    recoilMult = 0.018;
                 }
                 else if (distance < 120) {
                     im.setPower(0.8);
-                    recoilMult = 0.02;
+//                    recoilMult = 0.02;
                 }
             }
 
-            if (distance <= 120) {
+            if (distance >= 120) {
                 if (launchTimer.milliseconds() > 900) {
                     isLaunching = false;
                     speedReached = false;
@@ -340,9 +351,9 @@ public class LaunchSystem {
 
         return false;
     }
-    public static double velocityDifference = 135;//was 60
-    public void fullStop() { isLaunching = false; lm1.setVelocity(0); lm2.setVelocity(0); }
-    public double getVelocity() { return (lm1.getVelocity() + lm2.getVelocity()) / 2.0; }
+    public static double velocityDifference = 190;//was 60
+    public void fullStop() { isLaunching = false; lm1.setVelocity(0);}
+    public double getVelocity() { return (lm1.getVelocity()); }
     public double getVelocity1() { return lm1.getVelocity(); }
     public double getVelocity2() { return lm2.getVelocity(); }
 
@@ -358,7 +369,7 @@ public class LaunchSystem {
     }
     public void updatePIDF() {
         lm1.setVelocityPIDFCoefficients(P, 0, 0, F);
-        lm2.setVelocityPIDFCoefficients(P, 0, 0, F);
+//        lm2.setVelocityPIDFCoefficients(P, 0, 0, F);
     }
     public boolean isLaunching(){
         return isLaunching;
