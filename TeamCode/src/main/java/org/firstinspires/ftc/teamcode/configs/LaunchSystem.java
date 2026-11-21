@@ -36,12 +36,13 @@ public class LaunchSystem {
     public static double P = 25;
     public static double F = 13;
 
+    public boolean ok=false;
 
 
     // --- Gearing Logic (REV Through-Bore 8192 TPR | 190/30 Ratio) ---
     private final double TICKS_PER_DEGREE = (8192.0 * (154.0 / 36.0)) / 360.0;
 
-    public static double turretOffsetDeg = 0; 
+    public static double turretOffsetDeg = 0;
     public double turretOffsetDegPurple = 0;
     private boolean trackingEnabled = false;
     private boolean isResetting = false;
@@ -68,7 +69,9 @@ public class LaunchSystem {
 
     //BIOBUZZ
     public static final Pose redHiveUp = new Pose(59, 58);
-    public static final Pose redHiveDown = new Pose(59, 85);
+    public static final Pose redHiveUpAuto = new Pose(56, 65);
+    public static final Pose redHiveDownAuto = new Pose(65, 83);
+    public static final Pose redHiveDown = new Pose(62.5, 85);
     public static final Pose blueHiveUp = new Pose(85, 85);
     public static final Pose blueHiveDown = new Pose(85, 58);
 
@@ -283,14 +286,14 @@ public class LaunchSystem {
     public boolean update(double distance, double currentDynamicSpeed) {
         updatePIDF();
         if (!isLaunching) return true;
-
         lm1.setVelocity(currentDynamicSpeed);
 //        lm2.setVelocity(currentDynamicSpeed);
         this.currentTargetVelocity = currentDynamicSpeed;
-//
-        if (!speedReached && getVelocity() >= currentTargetVelocity - 30) {
+
+        if (!speedReached && getVelocity() >= currentTargetVelocity - velocityDifference) {
             speedReached = true;
             launchTimer.reset();
+            ok=true;
         }
 
         if (speedReached) {
@@ -299,25 +302,24 @@ public class LaunchSystem {
             if (distance < 120) {
                 recoilCompensation = launchTimer.seconds() * recoilMult; // grows over time
             }
-            marco.setPosition(Range.clip(marco.getPosition(), 0, 0.5));
-
+            marco.setPosition(Range.clip(marco.getPosition() + recoilCompensation, 0.2, 0.55));
             if (launchTimer.milliseconds() > 50) {     //was 100x
                 stopper.setPosition(passBall);
                 if (distance <= 90) {
                     im.setPower(0.7);
-//                    recoilMult = 0.014;
+                    recoilMult = 0.008;
                 }
                 if (distance <= 120 && distance >90) {
-                    im.setPower(0.7);
-//                    recoilMult = 0.018;
+                    im.setPower(0.5);
+                    recoilMult = 0.018;
                 }
                 else if (distance < 120) {
-                    im.setPower(0.8);
-//                    recoilMult = 0.02;
+                    im.setPower(0.7);
+                    recoilMult = 0.005;
                 }
             }
 
-            if (distance >= 120) {
+            if (distance <= 120) {
                 if (launchTimer.milliseconds() > 900) {
                     isLaunching = false;
                     speedReached = false;
@@ -329,7 +331,7 @@ public class LaunchSystem {
                 }
             } else {
                 if (getVelocity() >= currentTargetVelocity - velocityDifference) {
-                    im.setPower(0.75);
+                    im.setPower(0.6);
                     stopper.setPosition(passBall);
                 } else {
                     im.setPower(0);

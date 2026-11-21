@@ -1,11 +1,11 @@
 
 package org.firstinspires.ftc.teamcode.comp.tele;
 
+import com.bylazar.configurables.annotations.Configurable;
 import com.pedropathing.follower.Follower;
 import com.pedropathing.geometry.Pose;
 import com.qualcomm.robotcore.eventloop.opmode.OpMode;
 import com.qualcomm.robotcore.eventloop.opmode.TeleOp;
-import com.qualcomm.robotcore.hardware.DcMotorEx;
 import com.qualcomm.robotcore.hardware.Servo;
 import com.qualcomm.robotcore.util.Range;
 
@@ -15,6 +15,7 @@ import org.firstinspires.ftc.teamcode.configs.Configuration;
 import org.firstinspires.ftc.teamcode.configs.LaunchSystem;
 import org.firstinspires.ftc.teamcode.pedroPathing.Constants;
 
+@Configurable
 @TeleOp
 public class TeleBioRed extends OpMode {
     private Follower follower;
@@ -25,7 +26,7 @@ public class TeleBioRed extends OpMode {
     public enum State { PIKCUP, LAUNCH }
     public State state = State.PIKCUP;
 
-    public static double angle = 0.1;
+    public static double angle = 0.3;
     public static double speed = 1500;
     public boolean idle = true;
     public static Servo marco;
@@ -35,16 +36,22 @@ public class TeleBioRed extends OpMode {
 
     @Override
     public void init() {
+
         follower = Constants.createFollower(hardwareMap);
         follower.setStartingPose(new Pose(9, 9, Math.toRadians(180)));
         follower.update();
+
         config = new Configuration(hardwareMap);
-        if(follower.getPose().getY()<70)
-            launchSystem = new LaunchSystem(config, LaunchSystem.redHiveUp);
+
+        if (follower.getPose().getY() < 70)
+            launchSystem = new LaunchSystem(config, LaunchSystem.redHiveDown);
         else
             launchSystem = new LaunchSystem(config, LaunchSystem.redHiveDown);
+
         this.marco = config.marco;
         angleOffset = 0;
+        angle=0.3;
+        marco.setPosition(angle);
     }
 
     @Override
@@ -107,18 +114,19 @@ public class TeleBioRed extends OpMode {
         }
 
         // Limit servo position
-        angle = Range.clip(angle, 0.0, 0.22);
+        angle = Range.clip(angle, 0.2, 0.55);
 
         if (config.intakeMotor.isOverCurrent())
             gamepad1.rumbleBlips(3);
 
-        if(gamepad1.rightBumperWasPressed()) {
+        if (gamepad1.rightBumperWasPressed()) {
             follower.setPose(new Pose(9, 9, Math.toRadians(180)));
             launchSystem.manualZeroTurret();
         }
 
         double currentDist =
                 launchSystem.returnDistance(follower.getPose());
+
         if(follower.getPose().getY()<70) {
             speedCalculator(
                     currentDist,
@@ -137,6 +145,7 @@ public class TeleBioRed extends OpMode {
                     LaunchSystem.redHiveDown
             );
         }
+
         // Servo control
         if (!launchSystem.isLaunching()) {
             if (testing) {
@@ -152,11 +161,12 @@ public class TeleBioRed extends OpMode {
     public void stateMachine() {
         if (gamepad1.aWasPressed()) {
             launchSystem.toggleTracking();
-            if (follower.getPose().getY() < 70)
-                launchSystem = new LaunchSystem(config, LaunchSystem.redHiveUp);
-            else
-                launchSystem = new LaunchSystem(config, LaunchSystem.redHiveDown);
         }
+
+        if (follower.getPose().getY() > 70)
+            launchSystem.setGoalPose(LaunchSystem.redHiveDown);
+        else
+            launchSystem.setGoalPose(LaunchSystem.redHiveUp);
 
         switch (state) {
             case PIKCUP:
@@ -188,7 +198,7 @@ public class TeleBioRed extends OpMode {
                 )) {
                     state = State.PIKCUP;
                     gamepad1.rumbleBlips(3);
-                }
+                }else idle=false;
                 break;
         }
     }
@@ -254,22 +264,24 @@ public class TeleBioRed extends OpMode {
         telemetry.addData("lm1:", launchSystem.getVelocity1());
         telemetry.addData("lm2:", launchSystem.getVelocity2());
         telemetry.addData("lm1 power:", config.launchMotor1.getPower());
-
+        telemetry.addData("case:", state);
+        telemetry.addData("ok:", launchSystem.ok);
         telemetry.update();
     }
 
+
     public static double angleCalculator(double x) {
         if (!testing)
-            angle = 0.000208333*x*x-0.00916667*x+0.16+ angleOffset;
+            angle = 0.0000218569*(x*x)+0.00158189*x+0.333887+angleOffset;
 
-        angle = Range.clip(angle, 0.0, 0.22);
+        angle = Range.clip(angle, 0.2, 0.55);
         return angle;
     }
 
     public static double speedVelocityGain = 3;
 
     public static void speedCalculator(double x) {
-        speed = -0.833333*x*x+69.16667*x+1040+50;
+        speed = 0.0656205*(x*x)+0.27891*x+1773.22671+45;
         LaunchSystem.idleVelocity = speed;
     }
 
@@ -281,7 +293,7 @@ public class TeleBioRed extends OpMode {
             Pose goalPose
     ) {
         if (!testing)
-            speed = -0.833333*x*x+69.16667*x+1040+50;
+            speed = 0.0656205*(x*x)+0.27891*x+1773.22671+45;
 
         double dx = goalPose.getX() - robotPose.getX();
         double dy = goalPose.getY() - robotPose.getY();
@@ -295,7 +307,7 @@ public class TeleBioRed extends OpMode {
         }
 
         LaunchSystem.idleVelocity = speed - speedDifference;
-        speed = Range.clip(speed, 1000, 5000);
+        speed = Range.clip(speed, 50, 5000);
     }
 
     public static double speedDifference = 0;
@@ -304,7 +316,3 @@ public class TeleBioRed extends OpMode {
         return follower.getPose();
     }
 }
-
-//2600 lm1  &  2800 lm2 fara nimic
-
-

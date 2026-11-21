@@ -25,7 +25,7 @@ public class TeleBioBlue extends OpMode {
     public enum State { PIKCUP, LAUNCH }
     public State state = State.PIKCUP;
 
-    public static double angle = 0.1;
+    public static double angle = 0.3;
     public static double speed = 1500;
     public boolean idle = true;
     public static Servo marco;
@@ -48,6 +48,8 @@ public class TeleBioBlue extends OpMode {
 
         this.marco = config.marco;
         angleOffset = 0;
+        angle=0.3;
+        marco.setPosition(angle);
     }
 
     @Override
@@ -110,7 +112,7 @@ public class TeleBioBlue extends OpMode {
         }
 
         // Limit servo position
-        angle = Range.clip(angle, 0.0, 0.22);
+        angle = Range.clip(angle, 0.2, 0.55);
 
         if (config.intakeMotor.isOverCurrent())
             gamepad1.rumbleBlips(3);
@@ -157,11 +159,12 @@ public class TeleBioBlue extends OpMode {
     public void stateMachine() {
         if (gamepad1.aWasPressed()) {
             launchSystem.toggleTracking();
-            if (follower.getPose().getY() > 70)
-                launchSystem = new LaunchSystem(config, LaunchSystem.blueHiveUp);
-            else
-                launchSystem = new LaunchSystem(config, LaunchSystem.blueHiveDown);
         }
+
+        if (follower.getPose().getY() > 70)
+            launchSystem.setGoalPose(LaunchSystem.blueHiveUp);
+        else
+            launchSystem.setGoalPose(LaunchSystem.blueHiveDown);
 
         switch (state) {
             case PIKCUP:
@@ -242,23 +245,22 @@ public class TeleBioBlue extends OpMode {
         telemetry.addData("lm1:", launchSystem.getVelocity1());
         telemetry.addData("lm2:", launchSystem.getVelocity2());
         telemetry.addData("lm1 power:", config.launchMotor1.getPower());
-
         telemetry.update();
     }
     
 
     public static double angleCalculator(double x) {
         if (!testing)
-            angle = -0.00011719*x*x+0.0144642*x-0.193579+angleOffset;
+            angle = 0.0000218569*(x*x)+0.00158189*x+0.333887+angleOffset;
 
-        angle = Range.clip(angle, 0.0, 0.22);
+        angle = Range.clip(angle, 0.2, 0.64);
         return angle;
     }
 
     public static double speedVelocityGain = 3;
 
     public static void speedCalculator(double x) {
-        speed = -0.563979*x*x+57.10906*x+282.14898;
+        speed = 0.0656205*(x*x)+0.27891*x+1773.22671+35;
         LaunchSystem.idleVelocity = speed;
     }
 
@@ -270,7 +272,7 @@ public class TeleBioBlue extends OpMode {
             Pose goalPose
     ) {
         if (!testing)
-            speed = -0.563979*x*x+57.10906*x+282.14898;
+            speed = 0.0656205*(x*x)+0.27891*x+1773.22671+35;
 
         double dx = goalPose.getX() - robotPose.getX();
         double dy = goalPose.getY() - robotPose.getY();
