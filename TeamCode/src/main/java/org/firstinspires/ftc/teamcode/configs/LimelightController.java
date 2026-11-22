@@ -28,30 +28,25 @@ public class LimelightController {
 
                 if (!isBlue) {
 
-                    if (id == 30 || id == 31 || id == 32 || id == 33) {
-                        up = false;
-                        telemetry.addData("Tag: ", "RED DOWN");
-                    }
-                    else if (id == 34 || id == 35 || id == 36 || id == 37) {
+                    if (id >= 30 || id == 31 || id == 32 || id <= 37) {
                         up = true;
                         telemetry.addData("Tag: ", "RED UP");
                     }
 
                 } else {
 
-                    if (id == 38 || id == 39 || id == 40 || id == 41) {
-                        up = false;
-                        telemetry.addData("Tag: ", "BLUE DOWN");
-                    }
-                    else if (id == 42 || id == 43 || id == 44 || id == 45) {
+                    if (id >= 38 || id == 39 || id == 40 || id <= 45) {
                         up = true;
                         telemetry.addData("Tag: ", "BLUE UP");
                     }
+
                 }
             }
 
         } else {
             telemetry.addData("Limelight", "No valid target");
+            up=false;
+            return up;
         }
         telemetry.addData("BOOLEAN", up);   
         telemetry.update();

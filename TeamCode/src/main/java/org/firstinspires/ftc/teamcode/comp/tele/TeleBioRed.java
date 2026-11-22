@@ -309,9 +309,7 @@ public class TeleBioRed extends OpMode {
         LaunchSystem.idleVelocity = speed - speedDifference;
         speed = Range.clip(speed, 50, 5000);
     }
-
-    public static double speedDifference = 0;
-
+    public static double speedDifference = speed/6;
     public Pose getPose() {
         return follower.getPose();
     }

@@ -9,6 +9,8 @@ import com.qualcomm.robotcore.util.ElapsedTime;
 import com.qualcomm.robotcore.util.Range;
 import com.pedropathing.geometry.Pose;
 
+import org.firstinspires.ftc.teamcode.comp.tele.TeleBioRed;
+
 @Configurable
 public class LaunchSystem {
     // Separate the physical motor from the data port
@@ -353,7 +355,7 @@ public class LaunchSystem {
 
         return false;
     }
-    public static double velocityDifference = 190;//was 60
+    public static double velocityDifference = 95;//was 60
     public void fullStop() { isLaunching = false; lm1.setVelocity(0);}
     public double getVelocity() { return (lm1.getVelocity()); }
     public double getVelocity1() { return lm1.getVelocity(); }

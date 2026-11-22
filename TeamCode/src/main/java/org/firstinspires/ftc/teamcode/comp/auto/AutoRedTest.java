@@ -20,7 +20,7 @@ import org.firstinspires.ftc.teamcode.configs.LimelightController;
 import org.firstinspires.ftc.teamcode.pedroPathing.Constants;
 import org.firstinspires.ftc.teamcode.comp.tele.TeleBioRed;
 @Configurable
-@Autonomous(name = "Auto Red Test ")
+@Autonomous(name = "Auto Red Up - Gradina + Floare1 ")
 public class AutoRedTest extends OpMode {
     private Limelight3A limelight;
 
