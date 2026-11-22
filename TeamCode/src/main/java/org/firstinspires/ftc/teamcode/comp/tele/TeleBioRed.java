@@ -198,7 +198,7 @@ public class TeleBioRed extends OpMode {
                 )) {
                     state = State.PIKCUP;
                     gamepad1.rumbleBlips(3);
-                }else idle=false;
+                }
                 break;
         }
     }

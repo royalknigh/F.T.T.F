@@ -1,5 +1,6 @@
 package org.firstinspires.ftc.teamcode.configs;
 
+import com.qualcomm.hardware.limelightvision.Limelight3A;
 import com.qualcomm.robotcore.hardware.DcMotor;
 import com.qualcomm.robotcore.hardware.DcMotorEx;
 import com.qualcomm.robotcore.hardware.DcMotorSimple;
@@ -13,7 +14,6 @@ public class Configuration {
 
     public static DcMotorEx frontLeftMotor, backLeftMotor, frontRightMotor,
             backRightMotor, launchMotor1, launchMotor2, intakeMotor, turretMotor;
-
     public static Servo stopper, marco;
 
     public Configuration(HardwareMap hardwareMap) {
@@ -21,7 +21,6 @@ public class Configuration {
         backLeftMotor = (DcMotorEx) hardwareMap.get(DcMotor.class, "bl");
         frontRightMotor = (DcMotorEx) hardwareMap.get(DcMotor.class, "fr");
         backRightMotor = (DcMotorEx) hardwareMap.get(DcMotor.class, "br");
-
         launchMotor1 = (DcMotorEx) hardwareMap.get(DcMotor.class, "lm1");
         launchMotor2 = (DcMotorEx) hardwareMap.get(DcMotor.class, "lm2");
         intakeMotor = (DcMotorEx) hardwareMap.get(DcMotor.class, "im");
@@ -29,6 +28,7 @@ public class Configuration {
 
         stopper = hardwareMap.get(Servo.class, "stopper");
         marco = hardwareMap.get(Servo.class, "marco");
+
 
         turretMotor.setDirection(DcMotorSimple.Direction.REVERSE);
 

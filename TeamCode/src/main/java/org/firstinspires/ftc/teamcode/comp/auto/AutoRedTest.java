@@ -9,23 +9,27 @@ import com.pedropathing.geometry.BezierLine;
 import com.pedropathing.geometry.Pose;
 import com.pedropathing.paths.PathChain;
 import com.pedropathing.util.Timer;
+import com.qualcomm.hardware.limelightvision.Limelight3A;
 import com.qualcomm.robotcore.eventloop.opmode.Autonomous;
-import com.qualcomm.robotcore.eventloop.opmode.Disabled;
 import com.qualcomm.robotcore.eventloop.opmode.OpMode;
 import com.qualcomm.robotcore.util.ElapsedTime;
 
 import org.firstinspires.ftc.teamcode.configs.Configuration;
 import org.firstinspires.ftc.teamcode.configs.LaunchSystem;
+import org.firstinspires.ftc.teamcode.configs.LimelightController;
 import org.firstinspires.ftc.teamcode.pedroPathing.Constants;
 import org.firstinspires.ftc.teamcode.comp.tele.TeleBioRed;
 @Configurable
 @Autonomous(name = "Auto Red Test ")
 public class AutoRedTest extends OpMode {
+    private Limelight3A limelight;
 
     private Follower follower;
     private Timer pathTimer;
     private int pathState = 0;
     static double speedAuto;
+    private boolean blue=false;
+    private boolean tilt;
 //    private final Pose startPose = new Pose(9, 9, Math.toRadians(180));
 //    private final Pose scorePose = new Pose(83, 21, Math.toRadians(70));
 //    private final Pose lineup = new Pose(132, 35.5, Math.toRadians(0));
@@ -95,6 +99,34 @@ public class AutoRedTest extends OpMode {
                 .setLinearHeadingInterpolation(lansareDown.getHeading(), parcare2.getHeading())
                 .build();
     }
+
+    @Override
+    public void init() {
+        pathTimer = new Timer();
+        limelight = hardwareMap.get(Limelight3A.class, "limelight");
+        limelight.setPollRateHz(100);
+        limelight.pipelineSwitch(5);
+        limelight.start();
+        follower = Constants.createFollower(hardwareMap);
+        follower.setStartingPose(start);
+        launchSystem = new LaunchSystem(new Configuration(hardwareMap), LaunchSystem.redHiveUp);
+        configuration.marco.setPosition(0.3);
+        configuration.stopper.setPosition(holdBall);
+        buildPaths();
+    }
+
+    @Override
+    public void init_loop() {
+        tilt = LimelightController.checkTilt(limelight, blue, telemetry);
+        follower.update();
+        double currentDist = launchSystem.returnDistance(follower.getPose());
+        telemetry.addData("x: ", follower.getPose().getX());
+        telemetry.addData("y: ", follower.getPose().getY());
+        telemetry.addData("Distance: ", currentDist);
+        telemetry.addData("Tilt: ", tilt);
+        telemetry.update();
+    }
+
     @Override
     public void loop() {
         follower.update();
@@ -196,26 +228,7 @@ public class AutoRedTest extends OpMode {
         LaunchSystem.idleVelocity = speedAuto;
         return speedAuto;
     }
-    @Override
-    public void init() {
-        pathTimer = new Timer();
-        follower = Constants.createFollower(hardwareMap);
-        follower.setStartingPose(start);
-        launchSystem = new LaunchSystem(new Configuration(hardwareMap), LaunchSystem.redHiveUp);
-        configuration.marco.setPosition(0.3);
-        configuration.stopper.setPosition(holdBall);
-        buildPaths();
-    }
 
-    @Override
-    public void init_loop() {
-        follower.update();
-        double currentDist = launchSystem.returnDistance(follower.getPose());
-        telemetry.addData("x: ", follower.getPose().getX());
-        telemetry.addData("y: ", follower.getPose().getY());
-        telemetry.addData("Distance: ", currentDist);
-        telemetry.update();
-    }
 
     @Override
     public void start() {
