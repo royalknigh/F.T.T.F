@@ -28,14 +28,14 @@ public class LimelightController {
 
                 if (!isBlue) {
 
-                    if (id >= 30 || id == 31 || id == 32 || id <= 37) {
+                    if (id >= 30 && id <= 37) {
                         up = true;
                         telemetry.addData("Tag: ", "RED UP");
                     }
 
                 } else {
 
-                    if (id >= 38 || id == 39 || id == 40 || id <= 45) {
+                    if (id >= 38 && id <= 45) {
                         up = true;
                         telemetry.addData("Tag: ", "BLUE UP");
                     }
