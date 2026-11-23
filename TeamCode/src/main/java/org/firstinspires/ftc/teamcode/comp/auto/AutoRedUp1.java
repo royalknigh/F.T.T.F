@@ -67,7 +67,8 @@ public class AutoRedUp1 extends OpMode {
 
         flowerA = follower.pathBuilder()
                 .addPath(new BezierCurve(launchUp, new Pose(31, 30), new Pose(46, 52), flower1))
-                .addParametricCallback(0.7, () -> configuration.intakeMotor.setPower(1))
+                .addParametricCallback(0.6, () -> configuration.intakeMotor.setPower(1))
+                //rampa
 //                    .addParametricCallback(0.5, () -> launchSystem.start(LaunchSystem.highVelocity, interval))
                 .setLinearHeadingInterpolation(launchUp.getHeading(), flower1.getHeading())
                 .build();
@@ -76,7 +77,7 @@ public class AutoRedUp1 extends OpMode {
 //                    .addTemporalCallback(2000, () ->{
 //                        failsafe = true;
 //                    })
-                .addParametricCallback(0, ()-> configuration.intakeMotor.setPower(0))
+                .addParametricCallback(0, ()-> configuration.intakeMotor.setPower(0.1))
                 .setLinearHeadingInterpolation(flower1.getHeading(), launchUp.getHeading())
                 .build();
 
@@ -164,45 +165,56 @@ public class AutoRedUp1 extends OpMode {
                 break;
             case 3:
                 if (!follower.isBusy()) {
-
-                    if (!launchSystem.isLaunching() && !hasStartedLaunch) {
-                        launchSystem.start(speedCalculatorAuto(launchSystem.returnDistance(follower.getPose())));
-                        hasStartedLaunch = true;
-                    }
-                    if (launchSystem.update(launchSystem.returnDistance(follower.getPose()),  speedCalculatorAuto(launchSystem.returnDistance(follower.getPose())))) {
-                        follower.setMaxPower(1);
-                        follower.followPath(flowerA);
-                        hasStartedLaunch = false;
-                        setPathState(4);
-                        launchSystem.toggleTracking();
-                    }
+                   if(tilt) {
+                       if (!launchSystem.isLaunching() && !hasStartedLaunch) {
+                           launchSystem.start(speedCalculatorAuto(launchSystem.returnDistance(follower.getPose())));
+                           hasStartedLaunch = true;
+                       }
+                       if (launchSystem.update(launchSystem.returnDistance(follower.getPose()), speedCalculatorAuto(launchSystem.returnDistance(follower.getPose())))) {
+                           follower.setMaxPower(1);
+                           follower.followPath(flowerA);
+                           hasStartedLaunch = false;
+                           setPathState(4);
+                           launchSystem.toggleTracking();//off
+                           launchTimer.reset();
+                       }
+                   }
                 }
                 break;
             case 4:
-                if (!follower.isBusy()) {
+                if (!follower.isBusy() && launchTimer.seconds()>2) {
                     follower.followPath(launchflowerA);
                     follower.setMaxPower(1);
-                    hasStartedLaunch = false;
-                    launchSystem.toggleTracking();
+                    launchSystem.toggleTracking();//on
                     setPathState(5);
             }
                 break;
             case 5:
                 if (!follower.isBusy()) {
+                   if(tilt) {
+                       if (!launchSystem.isLaunching() && !hasStartedLaunch) {
+                           launchSystem.start(speedCalculatorAuto(launchSystem.returnDistance(follower.getPose())));
+                           hasStartedLaunch = true;
+                       }
+                       if (launchSystem.update(launchSystem.returnDistance(follower.getPose()), speedCalculatorAuto(launchSystem.returnDistance(follower.getPose())))) {
+                           follower.setMaxPower(1);
+                           follower.followPath(parking);
+                           hasStartedLaunch = false;
+                           launchSystem.toggleTracking();//off
+                           setPathState(6);
+                       }
+                   }
+                }
+                break;
 
-                    if (!launchSystem.isLaunching() && !hasStartedLaunch) {
-                        launchSystem.start(speedCalculatorAuto(launchSystem.returnDistance(follower.getPose())));
-                        hasStartedLaunch = true;
-                    }
-                    if (launchSystem.update(launchSystem.returnDistance(follower.getPose()), speedCalculatorAuto(launchSystem.returnDistance(follower.getPose())))) {
-                        follower.setMaxPower(1);
-                        follower.followPath(parking);
-                        hasStartedLaunch = false;
-                        //on
+            case 6:
+                if(!follower.isBusy()){
+                    launchTimer.reset();
+                    launchSystem.setGoalPose(new Pose(49,24));
+                    if(launchTimer.milliseconds()>800){
                         setPathState(-1);
                     }
                 }
-                break;
         }
     }
 
