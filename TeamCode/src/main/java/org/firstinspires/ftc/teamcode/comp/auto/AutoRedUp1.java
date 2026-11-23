@@ -21,7 +21,7 @@ import org.firstinspires.ftc.teamcode.pedroPathing.Constants;
 import org.firstinspires.ftc.teamcode.comp.tele.TeleBioRed;
 @Configurable
 @Autonomous(name = "Auto Red Up - Gradina + Floare1 ")
-public class AutoRedTest extends OpMode {
+public class AutoRedUp1 extends OpMode {
     private Limelight3A limelight;
 
     private Follower follower;
@@ -30,24 +30,14 @@ public class AutoRedTest extends OpMode {
     static double speedAuto;
     private boolean blue=false;
     private boolean tilt;
-//    private final Pose startPose = new Pose(9, 9, Math.toRadians(180));
-//    private final Pose scorePose = new Pose(83, 21, Math.toRadians(70));
-//    private final Pose lineup = new Pose(132, 35.5, Math.toRadians(0));
-//    private final Pose pickupPose = new Pose(125, 35.5, Math.toRadians(0));
-//    private final Pose bottomPose = new Pose(135, 9.5, Math.toRadians(0)); // x 135
-//    private final Pose gatePickup = new Pose(135, 20, Math.toRadians(0));
     private double angle=0;
-    private final Pose start = new Pose(55, 9, Math.toRadians(180));
-    private final Pose gradina = new Pose(7, 6, Math.toRadians(180));
-    private final Pose lansareDown =  new Pose(47, 125, Math.toRadians(180));
-    //private final Pose flower1 = new Pose(47, 132, Math.toRadians(90));
-    //private final Pose flower2 = new Pose(10, 47, Math.toRadians(180));
-   // private final Pose lansareUp = new Pose(49, 25, Math.toRadians(90));
 
-//    private final Pose parcare1 = new Pose(11, 97, Math.toRadians(-100)); // preload
-    //lansareDown
-    private final Pose floare1 = new Pose(10,47, Math.toRadians(180));
-    private final Pose parcare2 = new Pose(8, 93, Math.toRadians(-90));
+    private final Pose start = new Pose(56, 8, Math.toRadians(180));
+    private final Pose garden = new Pose(8, 8, Math.toRadians(180));
+    private final Pose launchUp =  new Pose(47, 24, Math.toRadians(90));
+    private final Pose flower1 = new Pose(10,47, Math.toRadians(180));
+    //launchUp
+    private final Pose parking1 = new Pose(8, 98, Math.toRadians(-90));
 
 
 
@@ -55,48 +45,46 @@ public class AutoRedTest extends OpMode {
     private boolean hasStartedLaunch = false;
     //    private boolean failsafe = false;
     private LaunchSystem launchSystem;
-    private PathChain collectGradina, aruncareGradina,
-            aruncareFloareA, floareA, parcare
-            ,scorePreload, alignRow, pickupRow, score, pickupBottom,
-            score2, bottomLineup, score3, leave, scoreLineup;
+    private PathChain collectGarden, launchGarden,
+            flowerA, launchflowerA, parking;
 
     private ElapsedTime launchTimer = new ElapsedTime();
 
     public void buildPaths() {
-        collectGradina = follower.pathBuilder()
-                .addPath(new BezierLine(start, gradina))
+        collectGarden = follower.pathBuilder()
+                .addPath(new BezierLine(start, garden))
                 .addParametricCallback(0.5, () -> configuration.intakeMotor.setPower(1))
-                .setLinearHeadingInterpolation(start.getHeading(), gradina.getHeading())
+                .setLinearHeadingInterpolation(start.getHeading(), garden.getHeading())
                 .build();
 
-        aruncareGradina = follower.pathBuilder()
-                .addPath(new BezierCurve(gradina, new Pose(29, 111), lansareDown))
+        launchGarden = follower.pathBuilder()
+                .addPath(new BezierLine(garden, launchUp))
 //                .addParametricCallback(0.9, () -> launchSystem.start(LaunchSystem.highVelocity, interval))
                 .addParametricCallback(0, ()-> configuration.intakeMotor.setPower(0.1))
-                .setLinearHeadingInterpolation(gradina.getHeading(), lansareDown.getHeading())
+                .setLinearHeadingInterpolation(garden.getHeading(), launchUp.getHeading())
                 .build();
 
 
-        floareA = follower.pathBuilder()
-                .addPath(new BezierCurve(lansareDown, new Pose(5, 35.5), new Pose(63, 44), floare1))
+        flowerA = follower.pathBuilder()
+                .addPath(new BezierCurve(launchUp, new Pose(31, 30), new Pose(46, 52), flower1))
                 .addParametricCallback(0.7, () -> configuration.intakeMotor.setPower(1))
 //                    .addParametricCallback(0.5, () -> launchSystem.start(LaunchSystem.highVelocity, interval))
-                .setLinearHeadingInterpolation(lansareDown.getHeading(), floare1.getHeading())
+                .setLinearHeadingInterpolation(launchUp.getHeading(), flower1.getHeading())
                 .build();
-        aruncareFloareA = follower.pathBuilder()
-                .addPath(new BezierLine(floare1, lansareDown))
+        launchflowerA = follower.pathBuilder()
+                .addPath(new BezierLine(flower1, launchUp))
 //                    .addTemporalCallback(2000, () ->{
 //                        failsafe = true;
 //                    })
                 .addParametricCallback(0, ()-> configuration.intakeMotor.setPower(0))
-                .setLinearHeadingInterpolation(floare1.getHeading(), lansareDown.getHeading())
+                .setLinearHeadingInterpolation(flower1.getHeading(), launchUp.getHeading())
                 .build();
 
-        parcare = follower.pathBuilder()
-                .addPath(new BezierLine(lansareDown, parcare2))
+        parking = follower.pathBuilder()
+                .addPath(new BezierCurve(launchUp, new Pose(21, 44), parking1))
 //                .addParametricCallback(0.6, () -> configuration.intakeMotor.setPower(0))
 //                    .addParametricCallback(0.5, () -> launchSystem.start(LaunchSystem.highVelocity, interval))
-                .setLinearHeadingInterpolation(lansareDown.getHeading(), parcare2.getHeading())
+                .setLinearHeadingInterpolation(launchUp.getHeading(), parking1.getHeading())
                 .build();
     }
 
@@ -159,7 +147,7 @@ public class AutoRedTest extends OpMode {
                 if (!follower.isBusy()) {
                     follower.update();
                     if (launchSystem.update(launchSystem.returnDistance(follower.getPose()), speedCalculatorAuto(launchSystem.returnDistance(follower.getPose())))) {
-                        follower.followPath(collectGradina);
+                        follower.followPath(collectGarden);
                         launchSystem.toggleTracking(); //off
                         setPathState(2);
                     }
@@ -168,8 +156,7 @@ public class AutoRedTest extends OpMode {
             case 2:
                 if (!follower.isBusy()) {
                     hasStartedLaunch = false;
-                    launchSystem.setGoalPose(LaunchSystem.redHiveDown);
-                    follower.followPath(aruncareGradina);
+                    follower.followPath(launchGarden);
                     launchSystem.toggleTracking(); // on
                     follower.setMaxPower(1);
                     setPathState(3);
@@ -184,7 +171,7 @@ public class AutoRedTest extends OpMode {
                     }
                     if (launchSystem.update(launchSystem.returnDistance(follower.getPose()),  speedCalculatorAuto(launchSystem.returnDistance(follower.getPose())))) {
                         follower.setMaxPower(1);
-                        follower.followPath(floareA);
+                        follower.followPath(flowerA);
                         hasStartedLaunch = false;
                         setPathState(4);
                         launchSystem.toggleTracking();
@@ -193,7 +180,7 @@ public class AutoRedTest extends OpMode {
                 break;
             case 4:
                 if (!follower.isBusy()) {
-                    follower.followPath(aruncareFloareA);
+                    follower.followPath(launchflowerA);
                     follower.setMaxPower(1);
                     hasStartedLaunch = false;
                     launchSystem.toggleTracking();
@@ -209,7 +196,7 @@ public class AutoRedTest extends OpMode {
                     }
                     if (launchSystem.update(launchSystem.returnDistance(follower.getPose()), speedCalculatorAuto(launchSystem.returnDistance(follower.getPose())))) {
                         follower.setMaxPower(1);
-                        follower.followPath(parcare);
+                        follower.followPath(parking);
                         hasStartedLaunch = false;
                         //on
                         setPathState(-1);
