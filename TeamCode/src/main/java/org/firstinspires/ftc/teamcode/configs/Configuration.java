@@ -14,7 +14,7 @@ public class Configuration {
 
     public static DcMotorEx frontLeftMotor, backLeftMotor, frontRightMotor,
             backRightMotor, launchMotor1, launchMotor2, intakeMotor, turretMotor;
-    public static Servo stopper, marco;
+    public static Servo stopper, marco, darius;
 
     public Configuration(HardwareMap hardwareMap) {
         frontLeftMotor = (DcMotorEx) hardwareMap.get(DcMotor.class, "fl");
@@ -28,6 +28,7 @@ public class Configuration {
 
         stopper = hardwareMap.get(Servo.class, "stopper");
         marco = hardwareMap.get(Servo.class, "marco");
+        darius = hardwareMap.get(Servo.class, "darius");
 
 
         turretMotor.setDirection(DcMotorSimple.Direction.REVERSE);

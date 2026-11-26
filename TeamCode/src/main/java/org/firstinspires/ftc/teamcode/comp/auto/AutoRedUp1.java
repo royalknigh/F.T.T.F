@@ -1,3 +1,4 @@
+
 package org.firstinspires.ftc.teamcode.comp.auto;
 
 import static org.firstinspires.ftc.teamcode.configs.LaunchSystem.holdBall;
@@ -19,202 +20,315 @@ import org.firstinspires.ftc.teamcode.configs.LaunchSystem;
 import org.firstinspires.ftc.teamcode.configs.LimelightController;
 import org.firstinspires.ftc.teamcode.pedroPathing.Constants;
 import org.firstinspires.ftc.teamcode.comp.tele.TeleBioRed;
-@Configurable
-@Autonomous(name = "Auto Red Up - Gradina + Floare1 ")
-public class AutoRedUp1 extends OpMode {
-    private Limelight3A limelight;
 
+@Configurable
+@Autonomous(name = "Auto Red Up - Gradina + Floare1")
+public class AutoRedUp1 extends OpMode {
+
+    private Limelight3A limelight;
     private Follower follower;
     private Timer pathTimer;
+
     private int pathState = 0;
     static double speedAuto;
-    private boolean blue=false;
+
+    private boolean blue = false;
     private boolean tilt;
-    private double angle=0;
+    private double angle = 0;
 
     private final Pose start = new Pose(56, 8, Math.toRadians(180));
     private final Pose garden = new Pose(8, 8, Math.toRadians(180));
-    private final Pose launchUp =  new Pose(47, 24, Math.toRadians(90));
-    private final Pose flower1 = new Pose(10,47, Math.toRadians(180));
-    //launchUp
+    private final Pose launchUp = new Pose(47, 24, Math.toRadians(90));
+    private final Pose flower1 = new Pose(10, 47, Math.toRadians(180));
     private final Pose parking1 = new Pose(8, 98, Math.toRadians(-90));
-
-
 
     private Configuration configuration;
     private boolean hasStartedLaunch = false;
-    //    private boolean failsafe = false;
+
     private LaunchSystem launchSystem;
+
     private PathChain collectGarden, launchGarden,
             flowerA, launchflowerA, parking;
 
     private ElapsedTime launchTimer = new ElapsedTime();
 
     public void buildPaths() {
+
         collectGarden = follower.pathBuilder()
                 .addPath(new BezierLine(start, garden))
-                .addParametricCallback(0.5, () -> configuration.intakeMotor.setPower(1))
-                .setLinearHeadingInterpolation(start.getHeading(), garden.getHeading())
+                .addParametricCallback(0.5,
+                        () -> configuration.intakeMotor.setPower(1))
+                .setLinearHeadingInterpolation(
+                        start.getHeading(), garden.getHeading())
                 .build();
 
         launchGarden = follower.pathBuilder()
                 .addPath(new BezierLine(garden, launchUp))
-//                .addParametricCallback(0.9, () -> launchSystem.start(LaunchSystem.highVelocity, interval))
-                .addParametricCallback(0, ()-> configuration.intakeMotor.setPower(0.1))
-                .setLinearHeadingInterpolation(garden.getHeading(), launchUp.getHeading())
+                .addParametricCallback(0,
+                        () -> configuration.intakeMotor.setPower(0.1))
+                .setLinearHeadingInterpolation(
+                        garden.getHeading(), launchUp.getHeading())
                 .build();
-
 
         flowerA = follower.pathBuilder()
-                .addPath(new BezierCurve(launchUp, new Pose(31, 30), new Pose(46, 52), flower1))
-                .addParametricCallback(0.6, () -> configuration.intakeMotor.setPower(1))
-                //rampa
-//                    .addParametricCallback(0.5, () -> launchSystem.start(LaunchSystem.highVelocity, interval))
-                .setLinearHeadingInterpolation(launchUp.getHeading(), flower1.getHeading())
+                .addPath(new BezierCurve(
+                        launchUp,
+                        new Pose(31, 30),
+                        new Pose(46, 52),
+                        flower1))
+                .addParametricCallback(0.6,
+                        () -> configuration.intakeMotor.setPower(1))
+                .setLinearHeadingInterpolation(
+                        launchUp.getHeading(), flower1.getHeading())
                 .build();
+
         launchflowerA = follower.pathBuilder()
                 .addPath(new BezierLine(flower1, launchUp))
-//                    .addTemporalCallback(2000, () ->{
-//                        failsafe = true;
-//                    })
-                .addParametricCallback(0, ()-> configuration.intakeMotor.setPower(0.1))
-                .setLinearHeadingInterpolation(flower1.getHeading(), launchUp.getHeading())
+                .addParametricCallback(0,
+                        () -> configuration.intakeMotor.setPower(0.1))
+                .setLinearHeadingInterpolation(
+                        flower1.getHeading(), launchUp.getHeading())
                 .build();
 
         parking = follower.pathBuilder()
-                .addPath(new BezierCurve(launchUp, new Pose(21, 44), parking1))
-//                .addParametricCallback(0.6, () -> configuration.intakeMotor.setPower(0))
-//                    .addParametricCallback(0.5, () -> launchSystem.start(LaunchSystem.highVelocity, interval))
-                .setLinearHeadingInterpolation(launchUp.getHeading(), parking1.getHeading())
+                .addPath(new BezierCurve(
+                        launchUp,
+                        new Pose(21, 44),
+                        parking1))
+                .setLinearHeadingInterpolation(
+                        launchUp.getHeading(), parking1.getHeading())
                 .build();
     }
 
     @Override
     public void init() {
+
         pathTimer = new Timer();
+
         limelight = hardwareMap.get(Limelight3A.class, "limelight");
         limelight.setPollRateHz(100);
         limelight.pipelineSwitch(5);
         limelight.start();
+
         follower = Constants.createFollower(hardwareMap);
         follower.setStartingPose(start);
-        launchSystem = new LaunchSystem(new Configuration(hardwareMap), LaunchSystem.redHiveUp);
+
+        // Initialize configuration BEFORE using it
+        configuration = new Configuration(hardwareMap);
+
+        launchSystem = new LaunchSystem(
+                configuration,
+                LaunchSystem.redHiveUp
+        );
+
         configuration.marco.setPosition(0.3);
         configuration.stopper.setPosition(holdBall);
+
         buildPaths();
     }
 
     @Override
     public void init_loop() {
-        tilt = LimelightController.checkTilt(limelight, blue, telemetry);
+
+        tilt = LimelightController.checkTilt(
+                limelight, blue, telemetry);
+
         follower.update();
-        double currentDist = launchSystem.returnDistance(follower.getPose());
+
+        double currentDist =
+                launchSystem.returnDistance(follower.getPose());
+
         telemetry.addData("x: ", follower.getPose().getX());
         telemetry.addData("y: ", follower.getPose().getY());
         telemetry.addData("Distance: ", currentDist);
         telemetry.addData("Tilt: ", tilt);
+
         telemetry.update();
     }
 
     @Override
     public void loop() {
-        follower.update();
-        launchSystem.updateTurret(follower.getPose(), follower.getVelocity().getXComponent(), follower.getVelocity().getYComponent());
 
-        double currentDist = launchSystem.returnDistance(follower.getPose());
+        follower.update();
+
+        // Update Limelight tilt
+        tilt = LimelightController.checkTilt(
+                limelight, blue, telemetry);
+
+        launchSystem.updateTurret(
+                follower.getPose(),
+                follower.getVelocity().getXComponent(),
+                follower.getVelocity().getYComponent()
+        );
+
+        double currentDist =
+                launchSystem.returnDistance(follower.getPose());
+
         angle = TeleBioRed.angleCalculator(currentDist);
+
         configuration.marco.setPosition(angle);
+
+        // Switch between upper and lower hive
+        if (follower.getPose().getY() > 70) {
+            launchSystem.setGoalPose(LaunchSystem.redHiveDown);
+        } else {
+            launchSystem.setGoalPose(LaunchSystem.redHiveUp);
+        }
+
         autonomousPathUpdate();
+
         telemetry.addData("x: ", follower.getPose().getX());
         telemetry.addData("y: ", follower.getPose().getY());
         telemetry.addData("Angle:", angle);
+
         telemetry.addData("Velocity", "%.0f / %.0f",
-                launchSystem.getVelocity(), speedCalculatorAuto(launchSystem.returnDistance(follower.getPose())));
+                launchSystem.getVelocity(),
+                speedCalculatorAuto(currentDist));
+
         telemetry.addData("Launch Timer: ", launchTimer.seconds());
         telemetry.addData("Path State", pathState);
         telemetry.addData("Distance: ", currentDist);
+        telemetry.addData("Tilt: ", tilt);
+
         telemetry.update();
     }
+
     public void autonomousPathUpdate() {
-        switch(pathState) {
+
+        switch (pathState) {
+
             case 0:
-                launchSystem.toggleTracking(); // on
+                launchSystem.toggleTracking();
                 launchSystem.start(speedAuto);
                 launchTimer.reset();
                 hasStartedLaunch = true;
                 setPathState(1);
                 break;
+
             case 1:
                 if (!follower.isBusy()) {
+
                     follower.update();
+
                     if (launchSystem.update(launchSystem.returnDistance(follower.getPose()), speedCalculatorAuto(launchSystem.returnDistance(follower.getPose())))) {
+
+
                         follower.followPath(collectGarden);
-                        launchSystem.toggleTracking(); //off
+                        launchSystem.toggleTracking();
+                        launchTimer.reset();
                         setPathState(2);
                     }
                 }
                 break;
+
             case 2:
-                if (!follower.isBusy()) {
+                if (!follower.isBusy() && launchTimer.seconds()>4.5) {
+
                     hasStartedLaunch = false;
+
                     follower.followPath(launchGarden);
-                    launchSystem.toggleTracking(); // on
+                    launchSystem.toggleTracking();
                     follower.setMaxPower(1);
+                    launchTimer.reset();
                     setPathState(3);
                 }
                 break;
+
             case 3:
-                if (!follower.isBusy()) {
-                   if(tilt) {
-                       if (!launchSystem.isLaunching() && !hasStartedLaunch) {
-                           launchSystem.start(speedCalculatorAuto(launchSystem.returnDistance(follower.getPose())));
-                           hasStartedLaunch = true;
-                       }
-                       if (launchSystem.update(launchSystem.returnDistance(follower.getPose()), speedCalculatorAuto(launchSystem.returnDistance(follower.getPose())))) {
-                           follower.setMaxPower(1);
-                           follower.followPath(flowerA);
-                           hasStartedLaunch = false;
-                           setPathState(4);
-                           launchSystem.toggleTracking();//off
-                           launchTimer.reset();
-                       }
-                   }
+                if (!follower.isBusy() && launchTimer.seconds()>2) {
+
+                    if (tilt) {
+
+                        if (!launchSystem.isLaunching()
+                                && !hasStartedLaunch) {
+
+                            launchSystem.start(
+                                    speedCalculatorAuto(
+                                            launchSystem.returnDistance(follower.getPose())
+                                    )
+                            );
+
+                            hasStartedLaunch = true;
+                        }
+
+                        if (launchSystem.update(
+                                launchSystem.returnDistance(follower.getPose()),
+                                speedCalculatorAuto(
+                                        launchSystem.returnDistance(follower.getPose())
+                                ))) {
+
+                            follower.setMaxPower(1);
+                            follower.followPath(flowerA);
+
+                            hasStartedLaunch = false;
+
+                            setPathState(4);
+
+                            launchSystem.toggleTracking();
+                            launchTimer.reset();
+                        }
+                    }
                 }
                 break;
+
             case 4:
-                if (!follower.isBusy() && launchTimer.seconds()>2) {
+                if (!follower.isBusy() && launchTimer.seconds() > 2) {
+
                     follower.followPath(launchflowerA);
                     follower.setMaxPower(1);
-                    launchSystem.toggleTracking();//on
+                    launchTimer.reset();
+                    launchSystem.toggleTracking();
                     setPathState(5);
-            }
+                }
                 break;
+
             case 5:
-                if (!follower.isBusy()) {
-                   if(tilt) {
-                       if (!launchSystem.isLaunching() && !hasStartedLaunch) {
-                           launchSystem.start(speedCalculatorAuto(launchSystem.returnDistance(follower.getPose())));
-                           hasStartedLaunch = true;
-                       }
-                       if (launchSystem.update(launchSystem.returnDistance(follower.getPose()), speedCalculatorAuto(launchSystem.returnDistance(follower.getPose())))) {
-                           follower.setMaxPower(1);
-                           follower.followPath(parking);
-                           hasStartedLaunch = false;
-                           launchSystem.toggleTracking();//off
-                           setPathState(6);
-                       }
-                   }
+                if (!follower.isBusy() && launchTimer.seconds()>2) {
+
+                    if (tilt) {
+
+                        if (!launchSystem.isLaunching()
+                                && !hasStartedLaunch) {
+
+                            launchSystem.start(
+                                    speedCalculatorAuto(
+                                            launchSystem.returnDistance(follower.getPose())
+                                    )
+                            );
+
+                            hasStartedLaunch = true;
+                        }
+
+                        if (launchSystem.update(
+                                launchSystem.returnDistance(follower.getPose()),
+                                speedCalculatorAuto(
+                                        launchSystem.returnDistance(follower.getPose())
+                                ))) {
+
+                            follower.setMaxPower(1);
+                            follower.followPath(parking);
+
+                            hasStartedLaunch = false;
+
+                            launchSystem.toggleTracking();
+
+                            setPathState(6);
+                            launchTimer.reset();
+                        }
+                    }
                 }
                 break;
 
             case 6:
-                if(!follower.isBusy()){
-                    launchTimer.reset();
-                    launchSystem.setGoalPose(new Pose(49,24));
-                    if(launchTimer.milliseconds()>800){
+                if (!follower.isBusy()) {
+
+                    launchSystem.setGoalPose(new Pose(49, 24));
+
+                    if (launchTimer.milliseconds() > 800) {
                         setPathState(-1);
                     }
                 }
+                break;
         }
     }
 
@@ -222,28 +336,39 @@ public class AutoRedUp1 extends OpMode {
         pathState = state;
         pathTimer.resetTimer();
     }
+
     public static double speedCalculatorAuto(double x) {
-        speedAuto = 0.0656205*(x*x)+0.27891*x+1773.22671+35;
+
+        speedAuto = 0.0656205 * (x * x)
+                + 0.27891 * x
+                + 1773.22671 + 35;
+
         LaunchSystem.idleVelocity = speedAuto;
+
         return speedAuto;
     }
-
 
     @Override
     public void start() {
         setPathState(0);
     }
 
-
-
     public static void speedCalculator(double x) {
-        speedAuto = 0.0656205 * (x * x) + 0.27891 * x + 1773.22671 + 35;
+
+        speedAuto = 0.0656205 * (x * x)
+                + 0.27891 * x
+                + 1773.22671 + 35;
+
         LaunchSystem.idleVelocity = speedAuto;
     }
-    @Override
-    public void stop(){
-        TeleBioRed.startPose = follower.getPose();
-    }
 
-//    public void
+    @Override
+    public void stop() {
+        if (follower != null) {
+            TeleBioRed.startPose = follower.getPose();
+        }
+        if (limelight != null) {
+            limelight.stop();
+        }
+    }
 }

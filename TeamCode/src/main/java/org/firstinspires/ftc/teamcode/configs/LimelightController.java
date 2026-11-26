@@ -14,41 +14,44 @@ public class LimelightController {
     private static boolean up;
 
 
-    public static boolean checkTilt(Limelight3A limelight, boolean isBlue, Telemetry telemetry) {
+
+    public static boolean checkTilt(
+            Limelight3A limelight,
+            boolean isBlue,
+            Telemetry telemetry) {
+
+        up = false;
+
         LLResult result = limelight.getLatestResult();
 
-        if (result != null && result.isValid()) {
+        telemetry.addData("LL Result Null", result == null);
+
+        if (result != null) {
+            telemetry.addData("LL Valid", result.isValid());
+
+            telemetry.addData(
+                    "Fiducial Count",
+                    result.getFiducialResults().size()
+            );
 
             for (LLResultTypes.FiducialResult tag :
                     result.getFiducialResults()) {
 
                 int id = tag.getFiducialId();
 
-                telemetry.addData("Detected Tag ID", id);
+                telemetry.addData("Detected ID", id);
 
-                if (!isBlue) {
+                if (!isBlue && id >= 30 && id <= 37) {
+                    up = true;
+                }
 
-                    if (id >= 30 && id <= 37) {
-                        up = true;
-                        telemetry.addData("Tag: ", "RED UP");
-                    }
-
-                } else {
-
-                    if (id >= 38 && id <= 45) {
-                        up = true;
-                        telemetry.addData("Tag: ", "BLUE UP");
-                    }
-
+                if (isBlue && id >= 38 && id <= 45) {
+                    up = true;
                 }
             }
-
-        } else {
-            telemetry.addData("Limelight", "No valid target");
-            up=false;
-            return up;
         }
-        telemetry.addData("BOOLEAN", up);   
+
+        telemetry.addData("Controller UP", up);
         telemetry.update();
 
         return up;

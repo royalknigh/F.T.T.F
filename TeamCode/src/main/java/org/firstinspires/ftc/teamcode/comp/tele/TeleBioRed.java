@@ -4,6 +4,7 @@ package org.firstinspires.ftc.teamcode.comp.tele;
 import com.bylazar.configurables.annotations.Configurable;
 import com.pedropathing.follower.Follower;
 import com.pedropathing.geometry.Pose;
+import com.qualcomm.hardware.limelightvision.Limelight3A;
 import com.qualcomm.robotcore.eventloop.opmode.OpMode;
 import com.qualcomm.robotcore.eventloop.opmode.TeleOp;
 import com.qualcomm.robotcore.hardware.Servo;
@@ -13,26 +14,32 @@ import org.firstinspires.ftc.robotcore.external.Telemetry;
 import org.firstinspires.ftc.robotcore.external.navigation.CurrentUnit;
 import org.firstinspires.ftc.teamcode.configs.Configuration;
 import org.firstinspires.ftc.teamcode.configs.LaunchSystem;
+import org.firstinspires.ftc.teamcode.configs.LimelightController;
 import org.firstinspires.ftc.teamcode.pedroPathing.Constants;
 
 @Configurable
 @TeleOp
 public class TeleBioRed extends OpMode {
+    private boolean blue=false;
+    private boolean tilt;
     private Follower follower;
     private LaunchSystem launchSystem;
     private Configuration config;
+    private Limelight3A limelight;
 
     public static Pose startPose;
     public enum State { PIKCUP, LAUNCH }
     public State state = State.PIKCUP;
 
     public static double angle = 0.3;
+    public static double ramp = 0.3;
     public static double speed = 1500;
     public boolean idle = true;
-    public static Servo marco;
+    public static Servo marco, darius;
 
     public static boolean testing = false;
     public static double angleOffset = 0;
+    public static double rampUp = 0.1, rampDown = 0.66, passBall = 0.5;
 
     @Override
     public void init() {
@@ -40,7 +47,10 @@ public class TeleBioRed extends OpMode {
         follower = Constants.createFollower(hardwareMap);
         follower.setStartingPose(new Pose(9, 9, Math.toRadians(180)));
         follower.update();
-
+        limelight = hardwareMap.get(Limelight3A.class, "limelight");
+        limelight.setPollRateHz(100);
+        limelight.pipelineSwitch(5);
+        limelight.start();
         config = new Configuration(hardwareMap);
 
         if (follower.getPose().getY() < 70)
@@ -49,9 +59,12 @@ public class TeleBioRed extends OpMode {
             launchSystem = new LaunchSystem(config, LaunchSystem.redHiveDown);
 
         this.marco = config.marco;
+        this.darius = config.darius;
         angleOffset = 0;
         angle=0.3;
+        ramp = rampUp;
         marco.setPosition(angle);
+        darius.setPosition(ramp);
     }
 
     @Override
@@ -62,7 +75,7 @@ public class TeleBioRed extends OpMode {
     @Override
     public void loop() {
         follower.update();
-
+        tilt = LimelightController.checkTilt(limelight, blue, telemetry);
         follower.setTeleOpDrive(
                 -gamepad1.left_stick_y,
                 -gamepad1.left_stick_x,
@@ -85,6 +98,12 @@ public class TeleBioRed extends OpMode {
         // Turret offset controls
         if (gamepad1.bWasPressed())
             launchSystem.adjustOffset(4);
+
+        if (gamepad1.touchpadWasPressed()) {
+            if (ramp == rampUp)
+                ramp = rampDown;
+            else ramp = rampUp;
+        }
 
         if (gamepad1.xWasPressed())
             launchSystem.adjustOffset(-4);
@@ -115,6 +134,7 @@ public class TeleBioRed extends OpMode {
 
         // Limit servo position
         angle = Range.clip(angle, 0.2, 0.55);
+        ramp = Range.clip(ramp, 0.1, 0.80);
 
         if (config.intakeMotor.isOverCurrent())
             gamepad1.rumbleBlips(3);
@@ -150,8 +170,10 @@ public class TeleBioRed extends OpMode {
         if (!launchSystem.isLaunching()) {
             if (testing) {
                 marco.setPosition(angle);
+                darius.setPosition(ramp);
             } else {
                 marco.setPosition(angleCalculator(currentDist));
+                darius.setPosition(ramp);
             }
         }
 
@@ -236,6 +258,7 @@ public class TeleBioRed extends OpMode {
 
         telemetry.addData("--- FLYWHEEL ---", "");
         telemetry.addData("Servo angle", angle);
+        telemetry.addData("Servo ramp", ramp);
         telemetry.addData("Angle offset", angleOffset);
         telemetry.addData("Velocity", "%.0f / %.0f",
                 launchSystem.getVelocity(), speed);
@@ -265,6 +288,7 @@ public class TeleBioRed extends OpMode {
         telemetry.addData("lm2:", launchSystem.getVelocity2());
         telemetry.addData("lm1 power:", config.launchMotor1.getPower());
         telemetry.addData("case:", state);
+        telemetry.addData("Tilt: ", tilt);
         telemetry.addData("ok:", launchSystem.ok);
         telemetry.update();
     }
