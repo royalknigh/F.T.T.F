@@ -37,8 +37,8 @@ public class AutoRedUp1 extends OpMode {
     private double angle = 0;
 
     private final Pose start = new Pose(56, 8, Math.toRadians(180));
-    private final Pose garden = new Pose(8, 8, Math.toRadians(180));
-    private final Pose launchUp = new Pose(47, 24, Math.toRadians(90));
+    private final Pose garden = new Pose(10, 8, Math.toRadians(180));
+    private final Pose launchUp = new Pose(55, 14 , Math.toRadians(90));
     private final Pose flower1 = new Pose(10, 47, Math.toRadians(180));
     private final Pose parking1 = new Pose(8, 98, Math.toRadians(-90));
 
@@ -51,52 +51,47 @@ public class AutoRedUp1 extends OpMode {
             flowerA, launchflowerA, parking;
 
     private ElapsedTime launchTimer = new ElapsedTime();
+    private ElapsedTime launchTimer1= new ElapsedTime();
 
     public void buildPaths() {
 
         collectGarden = follower.pathBuilder()
                 .addPath(new BezierLine(start, garden))
-                .addParametricCallback(0.5,
-                        () -> configuration.intakeMotor.setPower(1))
-                .setLinearHeadingInterpolation(
-                        start.getHeading(), garden.getHeading())
+                .addParametricCallback(0.1, () -> configuration.intakeMotor.setPower(1))
+                .addParametricCallback(0.1, ()-> configuration.darius.setPosition(TeleBioRed.rampUp))
+                .addParametricCallback(0.1, ()-> configuration.matei.setPosition(TeleBioRed.rampUp))
+                .setLinearHeadingInterpolation(start.getHeading(), garden.getHeading())
                 .build();
 
         launchGarden = follower.pathBuilder()
                 .addPath(new BezierLine(garden, launchUp))
-                .addParametricCallback(0,
-                        () -> configuration.intakeMotor.setPower(0.1))
-                .setLinearHeadingInterpolation(
-                        garden.getHeading(), launchUp.getHeading())
+                .addParametricCallback(0.4, () -> configuration.intakeMotor.setPower(0.1))
+                .setLinearHeadingInterpolation(garden.getHeading(), launchUp.getHeading())
                 .build();
 
         flowerA = follower.pathBuilder()
-                .addPath(new BezierCurve(
-                        launchUp,
+                .addPath(new BezierCurve(launchUp,
                         new Pose(31, 30),
-                        new Pose(46, 52),
-                        flower1))
-                .addParametricCallback(0.6,
-                        () -> configuration.intakeMotor.setPower(1))
+                        new Pose(46, 52), flower1))
+                .addParametricCallback(0.2, () -> configuration.intakeMotor.setPower(1))
+                .addParametricCallback(0, ()-> configuration.darius.setPosition(TeleBioRed.rampDown))
+                .addParametricCallback(0, ()-> configuration.matei.setPosition(TeleBioRed.rampDown))
                 .setLinearHeadingInterpolation(
                         launchUp.getHeading(), flower1.getHeading())
                 .build();
 
         launchflowerA = follower.pathBuilder()
                 .addPath(new BezierLine(flower1, launchUp))
-                .addParametricCallback(0,
-                        () -> configuration.intakeMotor.setPower(0.1))
-                .setLinearHeadingInterpolation(
-                        flower1.getHeading(), launchUp.getHeading())
+                .addParametricCallback(0, () -> configuration.intakeMotor.setPower(0.1))
+                .addParametricCallback(0.4, ()-> configuration.darius.setPosition(TeleBioRed.rampUp))
+                .addParametricCallback(0.4, ()-> configuration.matei.setPosition(TeleBioRed.rampUp))
+                .setLinearHeadingInterpolation(flower1.getHeading(), launchUp.getHeading())
                 .build();
 
         parking = follower.pathBuilder()
-                .addPath(new BezierCurve(
-                        launchUp,
-                        new Pose(21, 44),
-                        parking1))
-                .setLinearHeadingInterpolation(
-                        launchUp.getHeading(), parking1.getHeading())
+                .addPath(new BezierCurve(launchUp,
+                        new Pose(21, 44), parking1))
+                .setLinearHeadingInterpolation(launchUp.getHeading(), parking1.getHeading())
                 .build();
     }
 
@@ -121,9 +116,10 @@ public class AutoRedUp1 extends OpMode {
                 LaunchSystem.redHiveUp
         );
 
-        configuration.marco.setPosition(0.3);
+        configuration.marco.setPosition(TeleBioRed.rampUp);
         configuration.stopper.setPosition(holdBall);
-
+        configuration.darius.setPosition(TeleBioRed.rampUp);
+        configuration.matei.setPosition(TeleBioRed.rampUp);
         buildPaths();
     }
 
@@ -198,7 +194,8 @@ public class AutoRedUp1 extends OpMode {
         switch (pathState) {
 
             case 0:
-                launchSystem.toggleTracking();
+                launchTimer1.reset();
+                launchSystem.toggleTracking();//on
                 launchSystem.start(speedAuto);
                 launchTimer.reset();
                 hasStartedLaunch = true;
@@ -206,15 +203,15 @@ public class AutoRedUp1 extends OpMode {
                 break;
 
             case 1:
-                if (!follower.isBusy()) {
+                if (!follower.isBusy() && launchTimer1.seconds()<27) {
 
                     follower.update();
 
                     if (launchSystem.update(launchSystem.returnDistance(follower.getPose()), speedCalculatorAuto(launchSystem.returnDistance(follower.getPose())))) {
 
-
+                        follower.setMaxPower(0.7);
                         follower.followPath(collectGarden);
-                        launchSystem.toggleTracking();
+                        launchSystem.toggleTracking();//off
                         launchTimer.reset();
                         setPathState(2);
                     }
@@ -222,12 +219,12 @@ public class AutoRedUp1 extends OpMode {
                 break;
 
             case 2:
-                if (!follower.isBusy() && launchTimer.seconds()>4.5) {
+                if (!follower.isBusy() && launchTimer.seconds()>3 && launchTimer1.seconds()<27) {
 
                     hasStartedLaunch = false;
 
                     follower.followPath(launchGarden);
-                    launchSystem.toggleTracking();
+                    launchSystem.toggleTracking();//on
                     follower.setMaxPower(1);
                     launchTimer.reset();
                     setPathState(3);
@@ -235,12 +232,11 @@ public class AutoRedUp1 extends OpMode {
                 break;
 
             case 3:
-                if (!follower.isBusy() && launchTimer.seconds()>2) {
-
+                if (!follower.isBusy() && launchTimer.seconds()<25) {
+                    tilt = LimelightController.checkTilt(limelight, blue, telemetry);
                     if (tilt) {
 
-                        if (!launchSystem.isLaunching()
-                                && !hasStartedLaunch) {
+                        if (!launchSystem.isLaunching() && !hasStartedLaunch) {
 
                             launchSystem.start(
                                     speedCalculatorAuto(
@@ -264,27 +260,36 @@ public class AutoRedUp1 extends OpMode {
 
                             setPathState(4);
 
-                            launchSystem.toggleTracking();
+                            launchSystem.toggleTracking();//off
                             launchTimer.reset();
                         }
+                    } else if(launchTimer1.seconds()>=27){
+                        follower.followPath(parking);
                     }
+                }else if(launchTimer1.seconds()>=27){
+                    follower.followPath(follower.pathBuilder()
+                            .addPath(new BezierLine(new Pose(follower.getPose().getX(), follower.getPose().getY()), parking1))
+                            .addParametricCallback(0.1, ()-> configuration.darius.setPosition(TeleBioRed.rampUp))
+                            .addParametricCallback(0.1, ()-> configuration.matei.setPosition(TeleBioRed.rampUp))
+                            .setLinearHeadingInterpolation(follower.getHeading(), parking1.getHeading())
+                            .build());
                 }
                 break;
 
             case 4:
-                if (!follower.isBusy() && launchTimer.seconds() > 2) {
+                if (!follower.isBusy() && launchTimer.seconds() > 3 && launchTimer1.seconds()<27) {
 
                     follower.followPath(launchflowerA);
                     follower.setMaxPower(1);
                     launchTimer.reset();
-                    launchSystem.toggleTracking();
+                    launchSystem.toggleTracking();//on
                     setPathState(5);
                 }
                 break;
 
             case 5:
-                if (!follower.isBusy() && launchTimer.seconds()>2) {
-
+                if (!follower.isBusy() /*&& launchTimer.seconds()>2*/) {
+                    tilt = LimelightController.checkTilt(limelight, blue, telemetry);
                     if (tilt) {
 
                         if (!launchSystem.isLaunching()
@@ -310,12 +315,21 @@ public class AutoRedUp1 extends OpMode {
 
                             hasStartedLaunch = false;
 
-                            launchSystem.toggleTracking();
+                            launchSystem.toggleTracking();//off
 
                             setPathState(6);
                             launchTimer.reset();
                         }
+                    } else if(launchTimer1.seconds()>=27){
+                        follower.followPath(parking);
                     }
+                } else if(launchTimer1.seconds()>=27){
+                    follower.followPath(follower.pathBuilder()
+                            .addPath(new BezierLine(new Pose(follower.getPose().getX(), follower.getPose().getY()), parking1))
+                            .addParametricCallback(0.1, ()-> configuration.darius.setPosition(TeleBioRed.rampUp))
+                            .addParametricCallback(0.1, ()-> configuration.matei.setPosition(TeleBioRed.rampUp))
+                            .setLinearHeadingInterpolation(follower.getHeading(), parking1.getHeading())
+                            .build());
                 }
                 break;
 

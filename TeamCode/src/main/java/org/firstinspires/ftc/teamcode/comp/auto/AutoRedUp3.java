@@ -40,14 +40,14 @@ public class AutoRedUp3 extends OpMode {
 //    private final Pose gatePickup = new Pose(135, 20, Math.toRadians(0));
 
     private final Pose start = new Pose(55, 9, Math.toRadians(180));
-    private final Pose gradina = new Pose(9, 9, Math.toRadians(180));
+    private final Pose gradina = new Pose(8.5, 10, Math.toRadians(180));
     private final Pose verificareTiltPose = new Pose(32, 17, Math.toRadians(180));
     private final Pose lansareDown =  new Pose(47, 118, Math.toRadians(110));
-    private final Pose flower1 = new Pose(52, 129, Math.toRadians(118));
+    private final Pose flower1 = new Pose(50.06, 130.61, Math.toRadians(110));
     private final Pose flower2 = new Pose(10, 47, Math.toRadians(180));
     private final Pose lansareUp = new Pose(55, 23, Math.toRadians(90));
-    private final Pose parcare1 = new Pose(15, 118, Math.toRadians(-135));
-    private final Pose parcare2 = new Pose(13, 95, Math.toRadians(-110));
+    private final Pose parcare1 = new Pose(14, 118, Math.toRadians(-135));
+    private final Pose parcare2 = new Pose(11, 91, Math.toRadians(-110));
     private final Pose verificareTiltPosePreload = new Pose(59, 125, Math.toRadians(-110));
 
     //lansareUp
@@ -69,7 +69,7 @@ public class AutoRedUp3 extends OpMode {
 
     private Configuration configuration;
     private boolean hasStartedLaunch = false;
-//    private boolean failsafe = false;
+    //    private boolean failsafe = false;
     private LaunchSystem launchSystem;
 
     private PathChain collectGradina, verificareTiltGradina, aruncareGradinaUp, aruncareGradina,
@@ -77,18 +77,21 @@ public class AutoRedUp3 extends OpMode {
             collectFlower2, flower2Aruncare, parcare;
 
     private ElapsedTime launchTimer = new ElapsedTime();
+    private ElapsedTime launchTimer2 = new ElapsedTime();
 
     public void buildPaths() {
         collectGradina = follower.pathBuilder()
                 .addPath(new BezierLine(start, gradina))
                 .addParametricCallback(0.1, ()-> configuration.darius.setPosition(TeleBioRed.rampUp))
-                .addParametricCallback(0.5, () -> configuration.intakeMotor.setPower(1))
+                .addParametricCallback(0.1, ()-> configuration.matei.setPosition(TeleBioRed.rampUp))
+                .addParametricCallback(0.3, () -> configuration.intakeMotor.setPower(1))
                 .setLinearHeadingInterpolation(start.getHeading(), gradina.getHeading())
                 .build();
         aruncareGradina = follower.pathBuilder()
                 .addPath(new BezierCurve(verificareTiltPose, new Pose(29, 111), lansareDown))
 //                .addParametricCallback(0.9, () -> launchSystem.start(LaunchSystem.highVelocity, interval))
-                .addParametricCallback(0, ()-> configuration.intakeMotor.setPower(0.1))
+                .addParametricCallback(0.4, ()-> configuration.intakeMotor.setPower(0.1))
+                .addParametricCallback(0, () -> follower.setMaxPower(1))
 //                .addParametricCallback(0.7, ()-> launchSystem.toggleTracking())
                 .setLinearHeadingInterpolation(verificareTiltPose.getHeading(), lansareDown.getHeading())
                 .build();
@@ -102,13 +105,15 @@ public class AutoRedUp3 extends OpMode {
                 .setLinearHeadingInterpolation(verificareTiltPose.getHeading(), lansareUp.getHeading())
                 .build();
         switchGoalDownUp = follower.pathBuilder()
-                .addPath(new BezierCurve( lansareDown, new Pose(2, 68), lansareUp))
+                .addPath(new BezierCurve(lansareDown, new Pose(7, 103), new Pose(16, 18), lansareUp))
+//                .addParametricCallback(0.1, () -> follower.setMaxPower(0.5))
                 .addParametricCallback(0.2, () -> launchSystem.toggleTracking())
+//                .addParametricCallback(0.7, () -> follower.setMaxPower(1))
                 .addParametricCallback(0.9, () -> launchSystem.toggleTracking())
                 .setLinearHeadingInterpolation(lansareDown.getHeading(), lansareUp.getHeading())
                 .build();
         switchGoalUpDown = follower.pathBuilder()
-                .addPath(new BezierCurve(lansareUp, new Pose(2, 68), lansareDown))
+                .addPath(new BezierCurve(lansareUp, new Pose(0.5, 31), new Pose(17,110.3), lansareDown))
                 .addParametricCallback(0.2, () -> launchSystem.toggleTracking())
                 .addParametricCallback(0.9, () -> launchSystem.toggleTracking())
                 .setLinearHeadingInterpolation(lansareUp.getHeading(), lansareDown.getHeading())
@@ -117,15 +122,18 @@ public class AutoRedUp3 extends OpMode {
                 .addPath(new BezierCurve(lansareDown, new Pose(63.5,120), flower1))
 //                     .addParametricCallback(0.9, () -> launchSystem.start(LaunchSystem.highVelocity, interval))
                 .addParametricCallback(0, ()-> configuration.intakeMotor.setPower(1))
-                .addParametricCallback(0, ()-> configuration.darius.setPosition(TeleBioRed.rampDown))
-
+                .addParametricCallback(0.7, ()-> configuration.darius.setPosition(TeleBioRed.rampDown))
+                .addParametricCallback(0.7, ()-> configuration.matei.setPosition(TeleBioRed.rampDown))
+                .addParametricCallback(1, ()-> launchTimer.reset())
+                .addParametricCallback(1, ()-> launchTimer2.reset())
                 .setLinearHeadingInterpolation(lansareDown.getHeading(), flower1.getHeading())
                 .build();
         preload = follower.pathBuilder()
-                    .addPath(new BezierCurve(flower1, new Pose(47,102), parcare1))
+                .addPath(new BezierCurve(flower1, new Pose(45,102), parcare1))
                 .addParametricCallback(0.1, ()-> configuration.darius.setPosition(TeleBioRed.rampUp))
+                .addParametricCallback(0.1, ()-> configuration.matei.setPosition(TeleBioRed.rampUp))
                 .addParametricCallback(0.8, () -> configuration.intakeMotor.setPower(1))
-                .addParametricCallback(0.7, () -> follower.setMaxPower(0.6))
+                .addParametricCallback(0.6, () -> follower.setMaxPower(0.6))
 //                    .addParametricCallback(0.5, () -> launchSystem.start(LaunchSystem.highVelocity, interval))
                 .setConstantHeadingInterpolation(180)
 
@@ -142,7 +150,8 @@ public class AutoRedUp3 extends OpMode {
                 .addPath(new BezierLine(lansareUp, flower2))
                 // .addParametricCallback(0.9, () -> launchSystem.start(LaunchSystem.highVelocity, interval))
 //                .addParametricCallback(0, ()-> configuration.intakeMotor.setPower(0))
-                .addParametricCallback(0.4, ()-> configuration.darius.setPosition(TeleBioRed.rampDown))
+                .addParametricCallback(0.15, ()-> configuration.darius.setPosition(TeleBioRed.rampDown))
+                .addParametricCallback(0.15, ()-> configuration.matei.setPosition(TeleBioRed.rampDown))
                 .addParametricCallback(0.6, ()-> configuration.intakeMotor.setPower(1))
                 .setLinearHeadingInterpolation(lansareUp.getHeading(), flower2.getHeading())
                 .build();
@@ -152,12 +161,13 @@ public class AutoRedUp3 extends OpMode {
 //                    .addTemporalCallback(2000, () -> {
 //                        failsafe = true;
 //                    })
-                .addParametricCallback(0, ()-> configuration.intakeMotor.setPower(0))
-                .addParametricCallback(0.2, ()-> configuration.darius.setPosition(TeleBioRed.rampUp ))
+                .addParametricCallback(0.7, ()-> configuration.intakeMotor.setPower(0))
+                .addParametricCallback(0.5, ()-> configuration.darius.setPosition(TeleBioRed.rampUp ))
+                .addParametricCallback(0.5, ()-> configuration.matei.setPosition(TeleBioRed.rampUp))
                 .setLinearHeadingInterpolation(flower2.getHeading(), lansareUp.getHeading())
                 .build();
         aruncarePreload = follower.pathBuilder()
-                .addPath(new BezierCurve(verificareTiltPosePreload, new Pose(26,39), lansareUp))
+                .addPath(new BezierCurve(verificareTiltPosePreload, new Pose(7, 103), new Pose(16, 18), lansareUp))
 //                    .addTemporalCallback(2000, () ->{
 //                        failsafe = true;
 //                    })
@@ -191,6 +201,7 @@ public class AutoRedUp3 extends OpMode {
             case 1:
                 if (!follower.isBusy() && launchTimer.seconds() > 1.5) {
                     if (launchSystem.update(launchSystem.returnDistance(follower.getPose()), speedCalculatorAuto(launchSystem.returnDistance(follower.getPose())))) {
+                        follower.setMaxPower(0.76);
                         follower.followPath(collectGradina);
 //                        launchSystem.toggleTracking(); //on
                         setPathState(2);
@@ -203,6 +214,8 @@ public class AutoRedUp3 extends OpMode {
                     follower.setMaxPower(1);
                     hasStartedLaunch = false;
                     setPathState(3);
+                    configuration.darius.setPosition(TeleBioRed.rampDown);
+                    configuration.matei.setPosition(TeleBioRed.rampDown);
                     tilt=false;
                 }
                 break;
@@ -223,6 +236,7 @@ public class AutoRedUp3 extends OpMode {
                         follower.followPath(aruncareGradina);
                         okay = true;
                     }
+
                     follower.setMaxPower(1);
                     hasStartedLaunch = false;
                     setPathState(4);
@@ -235,11 +249,10 @@ public class AutoRedUp3 extends OpMode {
                         launchSystem.start(TeleBioRed.speed);
                         hasStartedLaunch = true;
                     }
-                    if (launchSystem.update(launchSystem.returnDistance(follower.getPose()), speedCalculatorAuto(launchSystem.returnDistance(follower.getPose())))) {
 //                        launchSystem.toggleTracking();//off
+                    if(launchSystem.update(launchSystem.returnDistance(follower.getPose()), speedCalculatorAuto(launchSystem.returnDistance(follower.getPose())))) {
                         follower.setMaxPower(1);
                         hasStartedLaunch = false;
-                        configuration.darius.setPosition(TeleBioRed.rampDown);
                         if (okay) {
                             follower.followPath(flower1Aruncare);
                             setPathState(5);
@@ -262,19 +275,32 @@ public class AutoRedUp3 extends OpMode {
                 break;
             case 5: //on
                 if (!follower.isBusy()) {
+
                     if (!launchSystem.isLaunching() && !hasStartedLaunch) {
                         launchSystem.start(TeleBioRed.speed);
                         hasStartedLaunch = true;
                     }
-                    if (launchSystem.update(launchSystem.returnDistance(follower.getPose()), speedCalculatorAuto(launchSystem.returnDistance(follower.getPose())))) {
-                        follower.setMaxPower(1);
+                    follower.setMaxPower(0);
+                    if(launchTimer.milliseconds() <= 2000){
+                        if(launchTimer2.milliseconds() >= 416.5){
+                            configuration.intakeMotor.setPower(1);
+                            configuration.stopper.setPosition(launchSystem.passBall);
+                        }
+                        configuration.launchMotor1.setVelocity(speedCalculatorAuto(launchSystem.returnDistance(follower.getPose())));
+                    }else {
+                        configuration.intakeMotor.setPower(0);
+                        configuration.stopper.setPosition(launchSystem.holdBall);
+                        launchSystem.start(TeleBioRed.speed);
                         follower.followPath(preload);
-                        hasStartedLaunch = false;
                         setPathState(6);
                     }
+
+
                 }
+
                 break;
             case 6:
+                    follower.setMaxPower(0.76); //cyberlis ( 67 )
                 if (!follower.isBusy()) {
                     follower.followPath(verificareTiltPreload);
                     follower.setMaxPower(1);
@@ -287,7 +313,7 @@ public class AutoRedUp3 extends OpMode {
                 if (!follower.isBusy()) {
                     follower.setMaxPower(0);
                     launchTimer.reset();
-                    while(!tilt && launchTimer.milliseconds() <= 1500){
+                    while(!tilt && launchTimer.milliseconds() <= 500){
                         tilt = LimelightController.checkTilt(limelight, blue, telemetry);
                         if(tilt){
                             tilt=true;
@@ -297,6 +323,7 @@ public class AutoRedUp3 extends OpMode {
                     }
                     if (tilt) {
                         follower.followPath(aruncarePreloadDown);
+                        okay=false;
                     } else {
                         follower.followPath(aruncarePreload);
                         okay = true;
@@ -376,6 +403,7 @@ public class AutoRedUp3 extends OpMode {
         launchSystem = new LaunchSystem(new Configuration(hardwareMap), LaunchSystem.redHiveUp);
         configuration.stopper.setPosition(holdBall);
         configuration.darius.setPosition(TeleBioRed.rampUp);
+        configuration.matei.setPosition(TeleBioRed.rampUp);
         buildPaths();
     }
 
@@ -404,7 +432,9 @@ public class AutoRedUp3 extends OpMode {
         telemetry.addData("Okay: ", okay);
         telemetry.addData("Tilt: ", tilt);
         telemetry.addData("Path State", pathState);
+        telemetry.addData("Path: ", follower.getCurrentPath());
         telemetry.addData("Distance: ", currentDist);
+        telemetry.addData("Follower speed:", follower.getMaxPowerScaling());
         telemetry.update();
     }
 

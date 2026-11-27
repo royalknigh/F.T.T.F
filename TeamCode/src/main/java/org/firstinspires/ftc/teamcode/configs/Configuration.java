@@ -13,8 +13,8 @@ import org.firstinspires.ftc.robotcore.external.navigation.CurrentUnit;
 public class Configuration {
 
     public static DcMotorEx frontLeftMotor, backLeftMotor, frontRightMotor,
-            backRightMotor, launchMotor1, launchMotor2, intakeMotor, turretMotor;
-    public static Servo stopper, marco, darius;
+            backRightMotor, launchMotor1, launchMotor2,                                                                                                     intakeMotor, turretMotor;
+    public static Servo stopper, marco, darius, matei;
 
     public Configuration(HardwareMap hardwareMap) {
         frontLeftMotor = (DcMotorEx) hardwareMap.get(DcMotor.class, "fl");
@@ -29,6 +29,7 @@ public class Configuration {
         stopper = hardwareMap.get(Servo.class, "stopper");
         marco = hardwareMap.get(Servo.class, "marco");
         darius = hardwareMap.get(Servo.class, "darius");
+        matei = hardwareMap.get(Servo.class, "matei");
 
 
         turretMotor.setDirection(DcMotorSimple.Direction.REVERSE);
@@ -40,7 +41,6 @@ public class Configuration {
         backLeftMotor.setDirection(DcMotorEx.Direction.REVERSE);
         frontRightMotor.setDirection(DcMotorEx.Direction.FORWARD);
         backRightMotor.setDirection(DcMotorEx.Direction.FORWARD);
-
         frontLeftMotor.setZeroPowerBehavior(DcMotor.ZeroPowerBehavior.BRAKE);
         backLeftMotor.setZeroPowerBehavior(DcMotor.ZeroPowerBehavior.BRAKE);
         frontRightMotor.setZeroPowerBehavior(DcMotor.ZeroPowerBehavior.BRAKE);
@@ -59,6 +59,8 @@ public class Configuration {
         launchMotor1.setDirection(DcMotorEx.Direction.FORWARD);
         launchMotor2.setDirection(DcMotorEx.Direction.REVERSE);
         intakeMotor.setDirection(DcMotorEx.Direction.FORWARD);
+
+        matei.setDirection(Servo.Direction.REVERSE);
 
         launchMotor1.setMode(DcMotorEx.RunMode.RUN_USING_ENCODER);
         launchMotor2.setMode(DcMotorEx.RunMode.RUN_USING_ENCODER);

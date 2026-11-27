@@ -35,11 +35,11 @@ public class TeleBioRed extends OpMode {
     public static double ramp = 0.3;
     public static double speed = 1500;
     public boolean idle = true;
-    public static Servo marco, darius;
+    public static Servo marco, darius, matei;
 
     public static boolean testing = false;
     public static double angleOffset = 0;
-    public static double rampUp = 0.1, rampDown = 0.66, passBall = 0.5;
+    public static double rampDown = 0.185, rampUp = 0.62, passBall = 0.5;
 
     @Override
     public void init() {
@@ -60,11 +60,13 @@ public class TeleBioRed extends OpMode {
 
         this.marco = config.marco;
         this.darius = config.darius;
+        this.matei = config.matei;
         angleOffset = 0;
         angle=0.3;
         ramp = rampUp;
         marco.setPosition(angle);
         darius.setPosition(ramp);
+        matei.setPosition(ramp);
     }
 
     @Override
@@ -171,9 +173,11 @@ public class TeleBioRed extends OpMode {
             if (testing) {
                 marco.setPosition(angle);
                 darius.setPosition(ramp);
+                matei.setPosition(ramp);
             } else {
                 marco.setPosition(angleCalculator(currentDist));
                 darius.setPosition(ramp);
+                matei.setPosition(ramp);
             }
         }
 
