@@ -32,14 +32,14 @@ public class TeleBioRed extends OpMode {
     public State state = State.PIKCUP;
 
     public static double angle = 0.3;
-    public static double ramp = 0.3;
+    public static double ramp = 0.2;
     public static double speed = 1500;
     public boolean idle = true;
-    public static Servo marco, darius, matei;
+    public static Servo marco, ramp1, ramp2;
 
     public static boolean testing = false;
     public static double angleOffset = 0;
-    public static double rampDown = 0.185, rampUp = 0.62, passBall = 0.5;
+    public static double rampDown = 0.1, rampUp = 0.685, passBall = 0.5;
 
     @Override
     public void init() {
@@ -59,14 +59,14 @@ public class TeleBioRed extends OpMode {
             launchSystem = new LaunchSystem(config, LaunchSystem.redHiveDown);
 
         this.marco = config.marco;
-        this.darius = config.darius;
-        this.matei = config.matei;
+        this.ramp1 = config.ramp1;
+        this.ramp2 = config.ramp2;
         angleOffset = 0;
         angle=0.3;
-        ramp = rampUp;
+        ramp = rampDown;
         marco.setPosition(angle);
-        darius.setPosition(ramp);
-        matei.setPosition(ramp);
+        ramp1.setPosition(ramp);
+        ramp2.setPosition(ramp);
     }
 
     @Override
@@ -101,7 +101,7 @@ public class TeleBioRed extends OpMode {
         if (gamepad1.bWasPressed())
             launchSystem.adjustOffset(4);
 
-        if (gamepad1.touchpadWasPressed()) {
+        if (gamepad1.touchpadWasPressed() && !testing) {
             if (ramp == rampUp)
                 ramp = rampDown;
             else ramp = rampUp;
@@ -121,6 +121,8 @@ public class TeleBioRed extends OpMode {
         if (gamepad1.dpadRightWasPressed()) {
             if (testing) {
                 angle += 0.02;
+                ramp += 0.02;
+
             } else {
                 angleOffset += 0.02;
             }
@@ -129,6 +131,7 @@ public class TeleBioRed extends OpMode {
         if (gamepad1.dpadLeftWasPressed()) {
             if (testing) {
                 angle -= 0.02;
+                ramp -= 0.02;
             } else {
                 angleOffset -= 0.02;
             }
@@ -172,12 +175,12 @@ public class TeleBioRed extends OpMode {
         if (!launchSystem.isLaunching()) {
             if (testing) {
                 marco.setPosition(angle);
-                darius.setPosition(ramp);
-                matei.setPosition(ramp);
+                ramp1.setPosition(ramp);
+                ramp2.setPosition(ramp);
             } else {
                 marco.setPosition(angleCalculator(currentDist));
-                darius.setPosition(ramp);
-                matei.setPosition(ramp);
+                ramp1.setPosition(ramp);
+                ramp2.setPosition(ramp);
             }
         }
 
@@ -297,7 +300,9 @@ public class TeleBioRed extends OpMode {
         telemetry.update();
     }
 
+    public void toggleRamp(){
 
+    }
     public static double angleCalculator(double x) {
         if (!testing)
             angle = 0.0000218569*(x*x)+0.00158189*x+0.333887+angleOffset;
@@ -309,7 +314,7 @@ public class TeleBioRed extends OpMode {
     public static double speedVelocityGain = 3;
 
     public static void speedCalculator(double x) {
-        speed = 0.0656205*(x*x)+0.27891*x+1773.22671+45;
+        speed = 0.0656205*(x*x)+0.27891*x+1773.22671+35;
         LaunchSystem.idleVelocity = speed;
     }
 
@@ -321,7 +326,7 @@ public class TeleBioRed extends OpMode {
             Pose goalPose
     ) {
         if (!testing)
-            speed = 0.0656205*(x*x)+0.27891*x+1773.22671+45;
+            speed = 0.0656205*(x*x)+0.27891*x+1773.22671;
 
         double dx = goalPose.getX() - robotPose.getX();
         double dy = goalPose.getY() - robotPose.getY();
@@ -337,7 +342,7 @@ public class TeleBioRed extends OpMode {
         LaunchSystem.idleVelocity = speed - speedDifference;
         speed = Range.clip(speed, 50, 5000);
     }
-    public static double speedDifference = speed/6;
+    public static double speedDifference = 150;
     public Pose getPose() {
         return follower.getPose();
     }

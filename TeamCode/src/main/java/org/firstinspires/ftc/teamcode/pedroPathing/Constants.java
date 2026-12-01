@@ -24,6 +24,7 @@ public class Constants {
             .headingPIDFCoefficients(new PIDFCoefficients(0.8, 0, 0.01, 0))
             .drivePIDFCoefficients(new FilteredPIDFCoefficients(0.01, 0, 0.001, 0.6, 0))
             .centripetalScaling(0.00043)
+
             .mass(12);
 
 
@@ -49,7 +50,7 @@ public class Constants {
             .rightFrontMotorDirection(DcMotorSimple.Direction.FORWARD)
             .rightRearMotorDirection(DcMotorSimple.Direction.FORWARD);
     public static PinpointConstants localizerConstants = new PinpointConstants()
-            .forwardPodY(-2.74)
+            .forwardPodY(-2.712)
             .strafePodX(-3.538)
             .distanceUnit(DistanceUnit.INCH)
             .hardwareMapName("pinpoint")

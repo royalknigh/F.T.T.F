@@ -251,7 +251,7 @@ public class TeleBioBlue extends OpMode {
 
     public static double angleCalculator(double x) {
         if (!testing)
-            angle = 0.0000218569*(x*x)+0.00158189*x+0.333887+angleOffset;
+            angle = 0.0000218569*(x*x)+0.00158189*x+0.333887+angleOffset; //0.0000218569*(x*x)+0.00158189*x+0.333887+angleOffset
 
         angle = Range.clip(angle, 0.2, 0.64);
         return angle;
@@ -272,7 +272,7 @@ public class TeleBioBlue extends OpMode {
             Pose goalPose
     ) {
         if (!testing)
-            speed = 0.0656205*(x*x)+0.27891*x+1773.22671+35;
+            speed = 0.0656205*(x*x)+0.27891*x+1773.22671+35; //0.0656205*(x*x)+0.27891*x+1773.22671+35
 
         double dx = goalPose.getX() - robotPose.getX();
         double dy = goalPose.getY() - robotPose.getY();

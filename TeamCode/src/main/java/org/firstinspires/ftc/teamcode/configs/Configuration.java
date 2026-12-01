@@ -14,7 +14,7 @@ public class Configuration {
 
     public static DcMotorEx frontLeftMotor, backLeftMotor, frontRightMotor,
             backRightMotor, launchMotor1, launchMotor2,                                                                                                     intakeMotor, turretMotor;
-    public static Servo stopper, marco, darius, matei;
+    public static Servo stopper, marco, ramp1, ramp2;
 
     public Configuration(HardwareMap hardwareMap) {
         frontLeftMotor = (DcMotorEx) hardwareMap.get(DcMotor.class, "fl");
@@ -27,9 +27,9 @@ public class Configuration {
         turretMotor = (DcMotorEx) hardwareMap.get(DcMotor.class, "turret");
 
         stopper = hardwareMap.get(Servo.class, "stopper");
-        marco = hardwareMap.get(Servo.class, "marco");
-        darius = hardwareMap.get(Servo.class, "darius");
-        matei = hardwareMap.get(Servo.class, "matei");
+        marco = hardwareMap.get(Servo.class, "marco"); // angle - marco
+        ramp1 = hardwareMap.get(Servo.class, "darius"); // ramp 1 - darius
+        ramp2 = hardwareMap.get(Servo.class, "matei"); // ramp 2 - matei
 
 
         turretMotor.setDirection(DcMotorSimple.Direction.REVERSE);
@@ -60,7 +60,7 @@ public class Configuration {
         launchMotor2.setDirection(DcMotorEx.Direction.REVERSE);
         intakeMotor.setDirection(DcMotorEx.Direction.FORWARD);
 
-        matei.setDirection(Servo.Direction.REVERSE);
+        ramp2.setDirection(Servo.Direction.REVERSE);
 
         launchMotor1.setMode(DcMotorEx.RunMode.RUN_USING_ENCODER);
         launchMotor2.setMode(DcMotorEx.RunMode.RUN_USING_ENCODER);
@@ -78,7 +78,6 @@ public class Configuration {
         MotorConfigurationType configlaunchMotor1 = launchMotor1.getMotorType().clone();
         configlaunchMotor1.setAchieveableMaxRPMFraction(1.0);
         launchMotor1.setMotorType(configlaunchMotor1);
-
         MotorConfigurationType configlaunchMotor2 = launchMotor2.getMotorType().clone();
         configlaunchMotor2.setAchieveableMaxRPMFraction(1.0);
         launchMotor2.setMotorType(configlaunchMotor2);

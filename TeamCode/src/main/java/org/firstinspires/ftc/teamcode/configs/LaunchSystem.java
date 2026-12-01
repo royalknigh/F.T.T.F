@@ -42,7 +42,7 @@ public class LaunchSystem {
 
 
     // --- Gearing Logic (REV Through-Bore 8192 TPR | 190/30 Ratio) ---
-    private final double TICKS_PER_DEGREE = (8192.0 * (154.0 / 36.0)) / 360.0;
+    private final double TICKS_PER_DEGREE = (8192.0 * (154.0 / 38.0)) / 360.0;
 
     public static double turretOffsetDeg = 0;
     public double turretOffsetDegPurple = 0;
@@ -72,7 +72,7 @@ public class LaunchSystem {
     //BIOBUZZ
     public static final Pose redHiveUp = new Pose(59, 58);
     public static final Pose redHiveUpAuto = new Pose(56, 65);
-    public static final Pose redHiveDownAuto = new Pose(65, 83);
+    public static final Pose redHiveDownAuto = new Pose(58, 83);
     public static final Pose redHiveDown = new Pose(62.5, 85);
     public static final Pose blueHiveUp = new Pose(85, 85);
     public static final Pose blueHiveDown = new Pose(85, 58);
@@ -308,7 +308,7 @@ public class LaunchSystem {
             if (launchTimer.milliseconds() > 50) {     //was 100x
                 stopper.setPosition(passBall);
                 if (distance <= 90) {
-                    im.setPower(0.7);
+                    im.setPower(0.66);
                     recoilMult = 0.008;
                 }
                 if (distance <= 120 && distance >90) {
@@ -316,7 +316,7 @@ public class LaunchSystem {
                     recoilMult = 0.018;
                 }
                 else if (distance < 120) {
-                    im.setPower(0.7);
+                    im.setPower(0.66);
                     recoilMult = 0.005;
                 }
             }
