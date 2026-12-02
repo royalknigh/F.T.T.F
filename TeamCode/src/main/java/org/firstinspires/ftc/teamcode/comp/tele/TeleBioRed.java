@@ -1,6 +1,8 @@
 
 package org.firstinspires.ftc.teamcode.comp.tele;
 
+import static org.firstinspires.ftc.teamcode.configs.Configuration.ramp2;
+
 import com.bylazar.configurables.annotations.Configurable;
 import com.pedropathing.follower.Follower;
 import com.pedropathing.geometry.Pose;
@@ -26,7 +28,7 @@ public class TeleBioRed extends OpMode {
     private LaunchSystem launchSystem;
     private Configuration config;
     private Limelight3A limelight;
-
+    private boolean isDown=true;
     public static Pose startPose;
     public enum State { PIKCUP, LAUNCH }
     public State state = State.PIKCUP;
@@ -36,10 +38,10 @@ public class TeleBioRed extends OpMode {
     public static double speed = 1500;
     public boolean idle = true;
     public static Servo marco, ramp1, ramp2;
-
+    public double rampPos;
     public static boolean testing = false;
     public static double angleOffset = 0;
-    public static double rampDown = 0.1, rampUp = 0.685, passBall = 0.5;
+    public static double rampDown = 0.14, rampUp = 0.685, passBall = 0.5;
 
     @Override
     public void init() {
@@ -63,7 +65,7 @@ public class TeleBioRed extends OpMode {
         this.ramp2 = config.ramp2;
         angleOffset = 0;
         angle=0.3;
-        ramp = rampDown;
+        ramp = rampUp;
         marco.setPosition(angle);
         ramp1.setPosition(ramp);
         ramp2.setPosition(ramp);
@@ -76,6 +78,8 @@ public class TeleBioRed extends OpMode {
 
     @Override
     public void loop() {
+        rampPos = ramp2.getPosition();
+        ramp(isDown);
         follower.update();
         tilt = LimelightController.checkTilt(limelight, blue, telemetry);
         follower.setTeleOpDrive(
@@ -101,10 +105,13 @@ public class TeleBioRed extends OpMode {
         if (gamepad1.bWasPressed())
             launchSystem.adjustOffset(4);
 
-        if (gamepad1.touchpadWasPressed() && !testing) {
-            if (ramp == rampUp)
-                ramp = rampDown;
-            else ramp = rampUp;
+        if (gamepad1.touchpadWasPressed()) {
+            if(isDown){
+                isDown=false;
+            }
+            else{
+                isDown=true;
+            }
         }
 
         if (gamepad1.xWasPressed())
@@ -121,7 +128,7 @@ public class TeleBioRed extends OpMode {
         if (gamepad1.dpadRightWasPressed()) {
             if (testing) {
                 angle += 0.02;
-                ramp += 0.02;
+                rampPos += 0.02;
 
             } else {
                 angleOffset += 0.02;
@@ -131,7 +138,7 @@ public class TeleBioRed extends OpMode {
         if (gamepad1.dpadLeftWasPressed()) {
             if (testing) {
                 angle -= 0.02;
-                ramp -= 0.02;
+                rampPos -= 0.02;
             } else {
                 angleOffset -= 0.02;
             }
@@ -139,7 +146,7 @@ public class TeleBioRed extends OpMode {
 
         // Limit servo position
         angle = Range.clip(angle, 0.2, 0.55);
-        ramp = Range.clip(ramp, 0.1, 0.80);
+        rampPos = Range.clip(rampPos, 0.1, 0.685);
 
         if (config.intakeMotor.isOverCurrent())
             gamepad1.rumbleBlips(3);
@@ -179,8 +186,6 @@ public class TeleBioRed extends OpMode {
                 ramp2.setPosition(ramp);
             } else {
                 marco.setPosition(angleCalculator(currentDist));
-                ramp1.setPosition(ramp);
-                ramp2.setPosition(ramp);
             }
         }
 
@@ -296,6 +301,8 @@ public class TeleBioRed extends OpMode {
         telemetry.addData("lm1 power:", config.launchMotor1.getPower());
         telemetry.addData("case:", state);
         telemetry.addData("Tilt: ", tilt);
+        telemetry.addData("Ramp down: ", isDown);
+        telemetry.addData("Ramp pos: ", rampPos);
         telemetry.addData("ok:", launchSystem.ok);
         telemetry.update();
     }
@@ -345,5 +352,17 @@ public class TeleBioRed extends OpMode {
     public static double speedDifference = 150;
     public Pose getPose() {
         return follower.getPose();
+    }
+    public void ramp(boolean isDown){
+        if(isDown && rampPos>=0.1){
+            rampPos=rampPos-0.07;
+            config.ramp1.setPosition(rampPos);
+            ramp2.setPosition(rampPos);
+        }
+        else if(!isDown && rampPos <=0.625){
+            rampPos=rampPos+0.07;
+            config.ramp1.setPosition(rampPos);
+            config.ramp2.setPosition(rampPos);
+        }
     }
 }

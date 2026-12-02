@@ -146,7 +146,7 @@ public class AutoRedUp1 extends OpMode {
     public void loop() {
 
         follower.update();
-
+        //..............................................................................................................................
         // Update Limelight tilt
         tilt = LimelightController.checkTilt(
                 limelight, blue, telemetry);
@@ -233,7 +233,6 @@ public class AutoRedUp1 extends OpMode {
                     follower.setMaxPower(1);
                     follower.followPath(parking);
                     setPathState(-1);
-
                 }
 
                 break;
