@@ -53,7 +53,7 @@ public class LaunchSystem {
 
     private boolean speedReached = false;
 
-    public static double recoilMult=0.014;
+    public static double recoilMult=0.004;
 
     public static double BALL_HORIZONTAL_SPEED_IPS = 200;
 
@@ -76,6 +76,7 @@ public class LaunchSystem {
     public static final Pose redHiveDown = new Pose(62.5, 85);
     public static final Pose blueHiveUp = new Pose(85, 85);
     public static final Pose blueHiveDown = new Pose(85, 58);
+    public static final Pose blueHiveDownAuto = new Pose(79, 61);
 
 
 
@@ -142,8 +143,8 @@ public class LaunchSystem {
 
             if (rawTarget > 210) {
                 targetDeg = 210;//250
-            } else if (rawTarget < -150) {
-                targetDeg = -150;//-110
+            } else if (rawTarget < -170) {
+                targetDeg = -170;//-110
             } else {
                 targetDeg = rawTarget;
             }
@@ -202,8 +203,8 @@ public class LaunchSystem {
 
             if (rawTarget > 210) {
                 targetDeg = 190;//250
-            } else if (rawTarget < -150) {
-                targetDeg = -130;//-110
+            } else if (rawTarget < -170) {
+                targetDeg = -170;//-110
             } else {
                 targetDeg = rawTarget;
             }
@@ -243,7 +244,7 @@ public class LaunchSystem {
     private double betterNormalize(double degrees) {
         while (degrees > 190) //230 -> 170
             degrees -= 360;
-        while (degrees < -170) //-130 -> -190
+        while (degrees < -190) //-130 -> -190
             degrees += 360;
         return degrees;
     }
@@ -309,7 +310,7 @@ public class LaunchSystem {
                 stopper.setPosition(passBall);
                 if (distance <= 90) {
                     im.setPower(0.66);
-                    recoilMult = 0.008;
+                    recoilMult = 0.004;
                 }
                 if (distance <= 120 && distance >90) {
                     im.setPower(0.5);
@@ -317,7 +318,7 @@ public class LaunchSystem {
                 }
                 else if (distance < 120) {
                     im.setPower(0.66);
-                    recoilMult = 0.005;
+                    recoilMult = 0.004;
                 }
             }
 

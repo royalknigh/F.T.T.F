@@ -233,6 +233,7 @@ public class AutoRedUp1 extends OpMode {
                     follower.setMaxPower(1);
                     follower.followPath(parking);
                     setPathState(-1);
+
                 }
 
                 break;

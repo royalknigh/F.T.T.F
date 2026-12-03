@@ -24,22 +24,22 @@ public class LimelightController {
 
         LLResult result = limelight.getLatestResult();
 
-        telemetry.addData("LL Result Null", result == null);
+//        telemetry.addData("LL Result Null", result == null);
 
         if (result != null) {
-            telemetry.addData("LL Valid", result.isValid());
-
-            telemetry.addData(
-                    "Fiducial Count",
-                    result.getFiducialResults().size()
-            );
+//            telemetry.addData("LL Valid", result.isValid());
+//
+//            telemetry.addData(
+//                    "Fiducial Count",
+//                    result.getFiducialResults().size()
+//            );
 
             for (LLResultTypes.FiducialResult tag :
                     result.getFiducialResults()) {
 
                 int id = tag.getFiducialId();
 
-                telemetry.addData("Detected ID", id);
+//                telemetry.addData("Detected ID", id);
 
                 if (!isBlue && id >= 30 && id <= 37) {
                     up = true;
@@ -51,8 +51,8 @@ public class LimelightController {
             }
         }
 
-        telemetry.addData("Controller UP", up);
-        telemetry.update();
+//        telemetry.addData("Controller UP", up);
+//        telemetry.update();
 
         return up;
     }

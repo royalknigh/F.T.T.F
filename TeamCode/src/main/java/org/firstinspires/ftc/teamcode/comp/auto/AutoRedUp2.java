@@ -18,7 +18,7 @@ import org.firstinspires.ftc.teamcode.configs.LaunchSystem;
 import org.firstinspires.ftc.teamcode.pedroPathing.Constants;
 import org.firstinspires.ftc.teamcode.comp.tele.TeleBioRed;
 @Configurable
-@Autonomous(name = "Auto Red Up - Gradina + Floare 1 si 2")
+@Autonomous(name = "Auto Red 🔴 Up Full w/o Preload")
 public class AutoRedUp2 extends OpMode {
 
     private Follower follower;

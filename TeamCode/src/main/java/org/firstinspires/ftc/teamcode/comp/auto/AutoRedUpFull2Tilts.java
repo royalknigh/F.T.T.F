@@ -24,7 +24,7 @@ import org.firstinspires.ftc.teamcode.configs.LimelightController;
 import org.firstinspires.ftc.teamcode.pedroPathing.Constants;
 
 @Configurable
-@Autonomous(name = "Auto Red 🔴 Up 5 - Full Carry - 2 tilts ")
+@Autonomous(name = "Auto Red 🔴 Up - Full Carry")
 public class AutoRedUpFull2Tilts extends OpMode {
 
     private Follower follower;
@@ -100,6 +100,7 @@ public class AutoRedUpFull2Tilts extends OpMode {
 //                .addParametricCallback(0.9, () -> launchSystem.start(LaunchSystem.highVelocity, interval))
                 .addParametricCallback(0.4, () -> configuration.intakeMotor.setPower(0.5))
                 .addParametricCallback(0, () -> follower.setMaxPower(1))
+                .addParametricCallback(0.9, () -> isDown=true)
 //                .addParametricCallback(0.7, ()-> launchSystem.toggleTracking())
                 .setLinearHeadingInterpolation(verificareTiltPose.getHeading(), lansareDown.getHeading())
                 .build();
@@ -274,6 +275,10 @@ public class AutoRedUpFull2Tilts extends OpMode {
                             tilt=true;
                             break;
                         }
+//                        if(launchTimer.milliseconds() > 95 && tilt){
+//                            tilt=true;
+//                            break;
+//                        }
                     }
                     launchSystem.toggleTracking();
                     if (tilt) {

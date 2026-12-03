@@ -34,14 +34,14 @@ public class TeleBioRed extends OpMode {
     public State state = State.PIKCUP;
 
     public static double angle = 0.3;
-    public static double ramp = 0.2;
+    public static double ramp = 0.4;
     public static double speed = 1500;
     public boolean idle = true;
     public static Servo marco, ramp1, ramp2;
     public double rampPos;
     public static boolean testing = false;
     public static double angleOffset = 0;
-    public static double rampDown = 0.14, rampUp = 0.685, passBall = 0.5;
+    public static double rampDown = 0.115, rampUp = 0.685, passBall = 0.5;
 
     @Override
     public void init() {
@@ -65,7 +65,7 @@ public class TeleBioRed extends OpMode {
         this.ramp2 = config.ramp2;
         angleOffset = 0;
         angle=0.3;
-        ramp = rampUp;
+        ramp = rampDown;
         marco.setPosition(angle);
         ramp1.setPosition(ramp);
         ramp2.setPosition(ramp);
@@ -80,6 +80,7 @@ public class TeleBioRed extends OpMode {
     public void loop() {
         rampPos = ramp2.getPosition();
         ramp(isDown);
+
         follower.update();
         tilt = LimelightController.checkTilt(limelight, blue, telemetry);
         follower.setTeleOpDrive(
@@ -106,12 +107,9 @@ public class TeleBioRed extends OpMode {
             launchSystem.adjustOffset(4);
 
         if (gamepad1.touchpadWasPressed()) {
-            if(isDown){
-                isDown=false;
-            }
-            else{
-                isDown=true;
-            }
+            if(isDown) isDown=false;
+            else isDown=true;
+            //isDown=!isDown;
         }
 
         if (gamepad1.xWasPressed())
@@ -128,7 +126,7 @@ public class TeleBioRed extends OpMode {
         if (gamepad1.dpadRightWasPressed()) {
             if (testing) {
                 angle += 0.02;
-                rampPos += 0.02;
+//                rampPos += 0.02;
 
             } else {
                 angleOffset += 0.02;
@@ -138,7 +136,7 @@ public class TeleBioRed extends OpMode {
         if (gamepad1.dpadLeftWasPressed()) {
             if (testing) {
                 angle -= 0.02;
-                rampPos -= 0.02;
+//                rampPos -= 0.02;
             } else {
                 angleOffset -= 0.02;
             }
@@ -182,8 +180,7 @@ public class TeleBioRed extends OpMode {
         if (!launchSystem.isLaunching()) {
             if (testing) {
                 marco.setPosition(angle);
-                ramp1.setPosition(ramp);
-                ramp2.setPosition(ramp);
+       
             } else {
                 marco.setPosition(angleCalculator(currentDist));
             }
@@ -312,7 +309,7 @@ public class TeleBioRed extends OpMode {
     }
     public static double angleCalculator(double x) {
         if (!testing)
-            angle = 0.0000218569*(x*x)+0.00158189*x+0.333887+angleOffset;
+            angle = -0.00000537675*x*x*x+0.000676512*x*x-0.0232879*x+0.63321+angleOffset;
 
         angle = Range.clip(angle, 0.2, 0.55);
         return angle;
@@ -349,20 +346,33 @@ public class TeleBioRed extends OpMode {
         LaunchSystem.idleVelocity = speed - speedDifference;
         speed = Range.clip(speed, 50, 5000);
     }
+
     public static double speedDifference = 150;
     public Pose getPose() {
         return follower.getPose();
     }
+
     public void ramp(boolean isDown){
         if(isDown && rampPos>=0.1){
-            rampPos=rampPos-0.07;
-            config.ramp1.setPosition(rampPos);
-            ramp2.setPosition(rampPos);
-        }
-        else if(!isDown && rampPos <=0.625){
-            rampPos=rampPos+0.07;
+            rampPos-=0.07;
             config.ramp1.setPosition(rampPos);
             config.ramp2.setPosition(rampPos);
         }
+        else if(!isDown && rampPos <=0.625){
+            rampPos+=0.07;
+            config.ramp1.setPosition(rampPos);
+            config.ramp2.setPosition(rampPos);
+        }
+        /*
+        if(isDown && rampPos>=0.1) rampPos+=0.07;
+
+        else if(!isDown && rampPos <=0.625) rampPos+=0.07;
+
+        config.ramp1.setPosition(rampPos);
+        config.ramp2.setPosition(rampPos);
+
+         */
     }
+
+
 }
