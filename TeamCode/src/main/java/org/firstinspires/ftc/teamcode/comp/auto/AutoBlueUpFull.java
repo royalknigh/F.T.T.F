@@ -50,7 +50,7 @@ public class AutoBlueUpFull extends OpMode {
     private final Pose flower2 = new Pose(134, 97, Math.toRadians(0));
     private final Pose lansareUp = new Pose(89, 121, Math.toRadians(-100));
     private final Pose parcare1 = new Pose(128, 26, Math.toRadians(45));
-    private final Pose parcare2 = new Pose(134, 55, Math.toRadians(0));
+    private final Pose parcare2 = new Pose(134, 45, Math.toRadians(180));
     private final Pose parcareParcare = new Pose(133, 45, Math.toRadians(180));
     private final Pose parcareCorectare = new Pose(125, 74, Math.toRadians(-90));
     private final Pose verificareTiltPoseFlower = new Pose(100, 19, Math.toRadians(120));
@@ -81,6 +81,7 @@ public class AutoBlueUpFull extends OpMode {
                 .addPath(new BezierCurve(verificareTiltPose, new Pose(115, 33), lansareDown))
                 .addParametricCallback(0.5, () -> configuration.intakeMotor.setPower(0.5))
                 .addParametricCallback(0, () -> follower.setMaxPower(1))
+                .addParametricCallback(0, () -> launchSystem.adjustOffset(4))
                 .setLinearHeadingInterpolation(verificareTiltPose.getHeading(), lansareDown.getHeading())
                 .build();
 
@@ -123,6 +124,7 @@ public class AutoBlueUpFull extends OpMode {
         flower1Aruncare = follower.pathBuilder()
                 .addPath(new BezierCurve(lansareDown, new Pose(96, 51), flower1))//96, 51
                 .addParametricCallback(0, () -> configuration.intakeMotor.setPower(1))
+                .addParametricCallback(0, () -> launchSystem.adjustOffset(0))
                 .addParametricCallback(0.5, () -> isDown=true)
                 .addParametricCallback(0.85, () -> follower.setMaxPower(0.8))
                 .addParametricCallback(1, () -> launchTimer.reset())
@@ -145,7 +147,7 @@ public class AutoBlueUpFull extends OpMode {
 
         verificareTiltFlower = follower.pathBuilder()
                 .addPath(new BezierLine(flower2, verificareTiltPoseFlower))
-                .addParametricCallback(0.2, () -> isDown=false)
+                .addParametricCallback(0.9, () -> isDown=false)
                 .setLinearHeadingInterpolation(flower2.getHeading(), verificareTiltPoseFlower.getHeading())
                 .build();
 
@@ -161,13 +163,13 @@ public class AutoBlueUpFull extends OpMode {
 
         flower2Aruncare = follower.pathBuilder()
                 .addPath(new BezierLine(flower2, lansareUp))
-                .addParametricCallback(0.7, () -> configuration.intakeMotor.setPower(0))
+                .addParametricCallback(0.7, () -> configuration.intakeMotor.setPower(0.3))
                 .addParametricCallback(0.5, () -> isDown=false)
                 .setLinearHeadingInterpolation(flower2.getHeading(), lansareUp.getHeading())
                 .build();
         flower2AruncareDown = follower.pathBuilder()
                 .addPath(new BezierLine(flower2, lansareDown))
-                .addParametricCallback(0.7, () -> configuration.intakeMotor.setPower(0))
+                .addParametricCallback(0.7, () -> configuration.intakeMotor.setPower(0.3))
                 .addParametricCallback(0.5, () -> isDown=false)
                 .setLinearHeadingInterpolation(flower2.getHeading(), lansareDown.getHeading())
                 .build();
@@ -186,14 +188,14 @@ public class AutoBlueUpFull extends OpMode {
 
         parcareUp = follower.pathBuilder()
                 .addPath(new BezierCurve(lansareUp, new Pose(118, 105), parcare2))
-                .addParametricCallback(0, () -> launchSystem.toggleTracking())
+//                .addParametricCallback(0, () -> launchSystem.toggleTracking())
                 .addParametricCallback(0.5, () -> isDown=false)
                 .addParametricCallback(0.4, () -> configuration.intakeMotor.setPower(0))
                 .setLinearHeadingInterpolation(lansareUp.getHeading(), parcare2.getHeading())
                 .build();
         parcareDown = follower.pathBuilder()
-                .addPath(new BezierCurve(lansareDown, parcare2))
-                .addParametricCallback(0, () -> launchSystem.toggleTracking())
+                .addPath(new BezierLine(lansareDown, parcare2))
+//                .addParametricCallback(0, () -> launchSystem.toggleTracking())
                 .addParametricCallback(0.5, () -> isDown=false)
                 .addParametricCallback(0.4, () -> configuration.intakeMotor.setPower(0))
                 .setLinearHeadingInterpolation(lansareDown.getHeading(), parcare2.getHeading())
@@ -252,11 +254,13 @@ public class AutoBlueUpFull extends OpMode {
                 if (!follower.isBusy()) {
                     launchTimer.reset();
 //                    launchSystem.toggleTracking();
-                    while(!tilt && launchTimer.milliseconds() <= 105){
-                        tilt = LimelightController.checkTilt(limelight, blue, telemetry);
-                        if(tilt){
-                            tilt=true;
-                            break;
+                    while(!tilt && launchTimer.milliseconds() <= 300){
+                        if(launchTimer.milliseconds() >= 150) {
+                            tilt = LimelightController.checkTilt(limelight, blue, telemetry);
+                            if (tilt) {
+                                tilt = true;
+                                break;
+                            }
                         }
                     }
 //                    launchSystem.toggleTracking();
@@ -346,11 +350,13 @@ public class AutoBlueUpFull extends OpMode {
                     launchTimer.reset();
 //                    launchSystem.toggleTracking();
 
-                    while(!tilt && launchTimer.milliseconds() <= 105){
-                        tilt = LimelightController.checkTilt(limelight, blue, telemetry);
-                        if(tilt){
-                            tilt=true;
-                            break;
+                    while(!tilt && launchTimer.milliseconds() <= 300){
+                        if(launchTimer.milliseconds() >= 150) {
+                            tilt = LimelightController.checkTilt(limelight, blue, telemetry);
+                            if (tilt) {
+                                tilt = true;
+                                break;
+                            }
                         }
                     }
 //                    launchSystem.toggleTracking();
@@ -529,7 +535,7 @@ public class AutoBlueUpFull extends OpMode {
     }
 
     public static double speedCalculatorAuto(double x) {
-        speedAuto = 0.0656205*(x*x)+0.27891*x+1773.22671+55;
+        speedAuto = 0.00536*x*x*x*x-0.967733*x*x*x+64.286*x*x-1853.90667*x+21397;
         LaunchSystem.idleVelocity = speedAuto;
         return speedAuto;
     }

@@ -207,7 +207,7 @@ public class AutoRedUp2 extends OpMode {
         pathTimer.resetTimer();
     }
     public static double speedCalculatorAuto(double x) {
-        speedAuto = 0.0656205*(x*x)+0.27891*x+1773.22671+35;
+        speedAuto = 0.00536*x*x*x*x-0.967733*x*x*x+64.286*x*x-1853.90667*x+21397;
         LaunchSystem.idleVelocity = speedAuto;
         return speedAuto;
     }
@@ -240,7 +240,7 @@ public class AutoRedUp2 extends OpMode {
 
 
     public static void speedCalculator(double x) {
-        speedAuto = 0.0656205 * (x * x) + 0.27891 * x + 1773.22671 + 35;
+        speedAuto = 0.00536*x*x*x*x-0.967733*x*x*x+64.286*x*x-1853.90667*x+21397;
         LaunchSystem.idleVelocity = speedAuto;
     }
     @Override

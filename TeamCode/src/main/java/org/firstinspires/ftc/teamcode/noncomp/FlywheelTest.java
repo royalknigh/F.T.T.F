@@ -16,13 +16,13 @@ public class FlywheelTest extends OpMode {
     private DcMotorEx motor1, motor2;
 
     // Target Velocities
-    public static double highVelocity = 1500.0;
-    public static double lowVelocity = 900.0;
+    public static double highVelocity = 1900.0;
+    public static double lowVelocity = 1500.0;
     public static double curTargetVelocity;
 
     // Single PIDF Shared Constants
     public static double P = 0.0;
-    public static double F = 0.0;
+    public static double F = 12.0;
 
     double[] stepSizes = {10.0, 1.0, 0.1, 0.01, 0.001};
     int stepIndex = 1;
@@ -30,16 +30,13 @@ public class FlywheelTest extends OpMode {
     @Override
     public void init() {
         motor1 = hardwareMap.get(DcMotorEx.class, "lm1");
-        motor2 = hardwareMap.get(DcMotorEx.class, "lm2");
 
         // Both use encoders
         motor1.setMode(DcMotor.RunMode.RUN_USING_ENCODER);
-        motor2.setMode(DcMotor.RunMode.RUN_USING_ENCODER);
 
         // --- DIRECTION CHECK ---
         // If motors are on opposite sides of a wheel, one must be REVERSE
         motor1.setDirection(DcMotorSimple.Direction.FORWARD);
-        motor2.setDirection(DcMotorSimple.Direction.REVERSE);
 
         curTargetVelocity = highVelocity;
         telemetry.addLine("Ready to Tune");
@@ -69,10 +66,8 @@ public class FlywheelTest extends OpMode {
         PIDFCoefficients pidf = new PIDFCoefficients(P, 0, 0, F);
 
         motor1.setPIDFCoefficients(DcMotor.RunMode.RUN_USING_ENCODER, pidf);
-        motor2.setPIDFCoefficients(DcMotor.RunMode.RUN_USING_ENCODER, pidf);
 
         motor1.setVelocity(curTargetVelocity);
-        motor2.setVelocity(curTargetVelocity);
 
         // --- 3. Telemetry ---
         telemetry.addData("Target", curTargetVelocity);
@@ -81,7 +76,6 @@ public class FlywheelTest extends OpMode {
         telemetry.addData("Step", stepSizes[stepIndex]);
         telemetry.addLine("--- Performance ---");
         telemetry.addData("Motor 1 Vel", "%.1f", motor1.getVelocity());
-        telemetry.addData("Motor 2 Vel", "%.1f", motor2.getVelocity());
         telemetry.update();
     }
 }

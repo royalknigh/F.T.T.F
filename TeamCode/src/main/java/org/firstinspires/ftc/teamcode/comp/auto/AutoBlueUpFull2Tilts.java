@@ -46,7 +46,7 @@ public class AutoBlueUpFull2Tilts extends OpMode {
     private final Pose gradina = new Pose(135.5, 135, Math.toRadians(0));
     private final Pose verificareTiltPose = new Pose(110, 127, Math.toRadians(0));
     private final Pose lansareDown = new Pose(97, 26, Math.toRadians(30));
-    private final Pose flower1 = new Pose(92.5, 12.57, Math.toRadians(-80));
+    private final Pose flower1 = new Pose(92.5, 12.57, Math.toRadians(-85));
     private final Pose flower2 = new Pose(134, 97, Math.toRadians(0));
     private final Pose lansareUp = new Pose(89, 121, Math.toRadians(-100));
     private final Pose parcare1 = new Pose(128, 26, Math.toRadians(45));
@@ -66,6 +66,7 @@ public class AutoBlueUpFull2Tilts extends OpMode {
 
     private ElapsedTime launchTimer = new ElapsedTime();
     private ElapsedTime launchTimer2 = new ElapsedTime();
+    private ElapsedTime preloadTimer = new ElapsedTime();
 
     public void buildPaths() {
 
@@ -123,6 +124,7 @@ public class AutoBlueUpFull2Tilts extends OpMode {
         flower1Aruncare = follower.pathBuilder()
                 .addPath(new BezierCurve(lansareDown, new Pose(78, 47), flower1))//96, 51
                 .addParametricCallback(0, () -> configuration.intakeMotor.setPower(1))
+                .addParametricCallback(0, () -> launchSystem.adjustOffset(-4))
                 .addParametricCallback(0.5, () -> isDown=true)
                 .addParametricCallback(0.85, () -> follower.setMaxPower(0.8))
                 .addParametricCallback(1, () -> launchTimer.reset())
@@ -132,6 +134,7 @@ public class AutoBlueUpFull2Tilts extends OpMode {
 
         preload = follower.pathBuilder()
                 .addPath(new BezierCurve(flower1, new Pose(99, 35), parcare1))
+                .addParametricCallback(0.1, () -> launchSystem.adjustOffset(0))
                 .addParametricCallback(0.1, () -> isDown=false)
                 .addParametricCallback(0.8, () -> configuration.intakeMotor.setPower(1))
                 .addParametricCallback(0.5, () -> follower.setMaxPower(0.7))
@@ -168,12 +171,16 @@ public class AutoBlueUpFull2Tilts extends OpMode {
         aruncarePreload = follower.pathBuilder()
                 .addPath(new BezierCurve(verificareTiltPosePreload, new Pose(137, 41), new Pose(128, 126), lansareUp))
                 .addParametricCallback(0, () -> configuration.intakeMotor.setPower(0))
+                .addParametricCallback(0, () -> launchSystem.adjustOffset(4))
+                .addParametricCallback(0.99, ()-> preloadTimer.reset())
                 .setLinearHeadingInterpolation(verificareTiltPosePreload.getHeading(), lansareUp.getHeading())
                 .build();
 
         aruncarePreloadDown = follower.pathBuilder()
                 .addPath(new BezierLine(verificareTiltPosePreload, lansareDown))
                 .addParametricCallback(0, () -> configuration.intakeMotor.setPower(0))
+                .addParametricCallback(0.99, ()-> preloadTimer.reset())
+
                 .setLinearHeadingInterpolation(verificareTiltPosePreload.getHeading(), lansareDown.getHeading())
                 .build();
 
@@ -187,13 +194,13 @@ public class AutoBlueUpFull2Tilts extends OpMode {
 
         parcareFloare = follower.pathBuilder()
                 .addPath(new BezierLine(flower2, parcareCorectare))
-                .addParametricCallback(0, () -> launchSystem.toggleTracking())
-                .addParametricCallback(0.8, () -> isDown=false)
+//                .addParametricCallback(0, () -> launchSystem.toggleTracking())
+                .addParametricCallback(0.98, () -> isDown=false)
                 .addParametricCallback(0, () -> configuration.intakeMotor.setPower(1))
                 .addParametricCallback(0.767, () -> configuration.intakeMotor.setPower(0))
                 .setLinearHeadingInterpolation(flower2.getHeading(), parcare2.getHeading())
                 .addPath(new BezierLine(parcareCorectare, parcareParcare))
-                .setConstantHeadingInterpolation(180)
+                .setLinearHeadingInterpolation(parcare2.getHeading(), Math.toRadians(169))
                 .build();
     }
 
@@ -237,15 +244,17 @@ public class AutoBlueUpFull2Tilts extends OpMode {
             case 3:
                 if (!follower.isBusy()) {
                     launchTimer.reset();
-//                    launchSystem.toggleTracking();
-                    while(!tilt && launchTimer.milliseconds() <= 105){
+                    launchSystem.toggleTracking();
+                    while(!tilt && launchTimer.milliseconds() <= 300){
+                        if(launchTimer.milliseconds() >= 150){
                         tilt = LimelightController.checkTilt(limelight, blue, telemetry);
                         if(tilt){
                             tilt=true;
                             break;
                         }
+                        }
                     }
-//                    launchSystem.toggleTracking();
+                    launchSystem.toggleTracking();
                     if (tilt) {
                         follower.followPath(aruncareGradinaUp);
                         okay = false;
@@ -341,16 +350,18 @@ public class AutoBlueUpFull2Tilts extends OpMode {
                 if (!follower.isBusy()) {
                     follower.setMaxPower(0);
                     launchTimer.reset();
-//                    launchSystem.toggleTracking();
+                    launchSystem.toggleTracking();
 
-                    while(!tilt && launchTimer.milliseconds() <= 105){
-                        tilt = LimelightController.checkTilt(limelight, blue, telemetry);
-                        if(tilt){
-                            tilt=true;
-                            break;
+                    while(!tilt && launchTimer.milliseconds() <= 400){
+                        if(launchTimer.milliseconds() >= 150) {
+                            tilt = LimelightController.checkTilt(limelight, blue, telemetry);
+                            if (tilt) {
+                                tilt = true;
+                                break;
+                            }
                         }
                     }
-//                    launchSystem.toggleTracking();
+                    launchSystem.toggleTracking();
                     if (tilt) {
                         follower.followPath(aruncarePreloadDown);
                         okay=false;
@@ -370,18 +381,20 @@ public class AutoBlueUpFull2Tilts extends OpMode {
                         launchSystem.start(TeleBioRed.speed);
                         hasStartedLaunch = true;
                     }
-                    if (launchSystem.update(launchSystem.returnDistance(follower.getPose()),
-                            speedCalculatorAuto(launchSystem.returnDistance(follower.getPose())))) {
-                        follower.setMaxPower(1);
-                        hasStartedLaunch = false;
-                        if (okay) {
-                            follower.followPath(collectFlower2);
-                            launchTimer.reset();
-                            setPathState(10);
-                        } else {
-                            follower.followPath(switchGoalDownFlower2);
-                            launchTimer.reset();
-                            setPathState(10);
+                    if (preloadTimer.milliseconds() >= 450) {
+                        if (launchSystem.update(launchSystem.returnDistance(follower.getPose()),
+                                speedCalculatorAuto(launchSystem.returnDistance(follower.getPose())))) {
+                            follower.setMaxPower(1);
+                            hasStartedLaunch = false;
+                            if (okay) {
+                                follower.followPath(collectFlower2);
+                                launchTimer.reset();
+                                setPathState(10);
+                            } else {
+                                follower.followPath(switchGoalDownFlower2);
+                                launchTimer.reset();
+                                setPathState(10);
+                            }
                         }
                     }
                 }
@@ -416,7 +429,7 @@ public class AutoBlueUpFull2Tilts extends OpMode {
                         follower.setMaxPower(1);
                         hasStartedLaunch = false;
                         if (launchTimer.milliseconds() >= 225) {
-                            launchSystem.setGoalPose(new Pose(120, 45));
+//                            launchSystem.setGoalPose(new Pose(120, 74));
                             follower.followPath(parcareFloare);
                             setPathState(-1);
                         }
@@ -508,7 +521,7 @@ public class AutoBlueUpFull2Tilts extends OpMode {
     }
 
     public static double speedCalculatorAuto(double x) {
-        speedAuto = 0.0656205*(x*x)+0.27891*x+1773.22671+55;
+        speedAuto = 0.00536*x*x*x*x-0.967733*x*x*x+64.286*x*x-1853.90667*x+21397;
         LaunchSystem.idleVelocity = speedAuto;
         return speedAuto;
     }

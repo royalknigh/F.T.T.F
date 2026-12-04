@@ -28,7 +28,7 @@ public class TeleBioRed extends OpMode {
     private LaunchSystem launchSystem;
     private Configuration config;
     private Limelight3A limelight;
-    private boolean isDown=true;
+    private boolean isDown=false;
     public static Pose startPose;
     public enum State { PIKCUP, LAUNCH }
     public State state = State.PIKCUP;
@@ -65,7 +65,7 @@ public class TeleBioRed extends OpMode {
         this.ramp2 = config.ramp2;
         angleOffset = 0;
         angle=0.3;
-        ramp = rampDown;
+        ramp = rampUp;
         marco.setPosition(angle);
         ramp1.setPosition(ramp);
         ramp2.setPosition(ramp);
@@ -180,7 +180,7 @@ public class TeleBioRed extends OpMode {
         if (!launchSystem.isLaunching()) {
             if (testing) {
                 marco.setPosition(angle);
-       
+
             } else {
                 marco.setPosition(angleCalculator(currentDist));
             }
@@ -309,7 +309,7 @@ public class TeleBioRed extends OpMode {
     }
     public static double angleCalculator(double x) {
         if (!testing)
-            angle = -0.00000537675*x*x*x+0.000676512*x*x-0.0232879*x+0.63321+angleOffset;
+            angle = -0.00000773333*x*x*x*x+0.00134933*x*x*x-0.0868067*x*x+2.43927*x-24.8+angleOffset;
 
         angle = Range.clip(angle, 0.2, 0.55);
         return angle;
@@ -318,7 +318,7 @@ public class TeleBioRed extends OpMode {
     public static double speedVelocityGain = 3;
 
     public static void speedCalculator(double x) {
-        speed = 0.0656205*(x*x)+0.27891*x+1773.22671+35;
+        speed = 0.00536*x*x*x*x-0.967733*x*x*x+64.286*x*x-1853.90667*x+21397;
         LaunchSystem.idleVelocity = speed;
     }
 
@@ -330,7 +330,7 @@ public class TeleBioRed extends OpMode {
             Pose goalPose
     ) {
         if (!testing)
-            speed = 0.0656205*(x*x)+0.27891*x+1773.22671;
+            speed = 0.00536*x*x*x*x-0.967733*x*x*x+64.286*x*x-1853.90667*x+21397;
 
         double dx = goalPose.getX() - robotPose.getX();
         double dy = goalPose.getY() - robotPose.getY();

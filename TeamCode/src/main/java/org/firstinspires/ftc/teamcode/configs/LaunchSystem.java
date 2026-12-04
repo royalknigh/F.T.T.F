@@ -35,8 +35,8 @@ public class LaunchSystem {
     private double integralSum = 0;
     private final double kS = 0.07;
 
-    public static double P = 25;
-    public static double F = 13;
+    public static double P = 25.33;
+    public static double F = 13.12151153;
 
     public boolean ok=false;
 
@@ -202,7 +202,7 @@ public class LaunchSystem {
             double rawTarget = betterNormalize(fieldAngle - robotHeading);
 
             if (rawTarget > 210) {
-                targetDeg = 190;//250
+                targetDeg = 210;//250
             } else if (rawTarget < -170) {
                 targetDeg = -170;//-110
             } else {
@@ -242,9 +242,9 @@ public class LaunchSystem {
     }
 
     private double betterNormalize(double degrees) {
-        while (degrees > 190) //230 -> 170
+        while (degrees > 200) //230 -> 170
             degrees -= 360;
-        while (degrees < -190) //-130 -> -190
+        while (degrees < -170) //-130 -> -190
             degrees += 360;
         return degrees;
     }
@@ -307,19 +307,23 @@ public class LaunchSystem {
             }
             marco.setPosition(Range.clip(marco.getPosition() + recoilCompensation, 0.2, 0.55));
             if (launchTimer.milliseconds() > 50) {     //was 100x
-                stopper.setPosition(passBall);
-                if (distance <= 90) {
-                    im.setPower(0.66);
-                    recoilMult = 0.004;
-                }
-                if (distance <= 120 && distance >90) {
-                    im.setPower(0.5);
-                    recoilMult = 0.018;
-                }
-                else if (distance < 120) {
-                    im.setPower(0.66);
-                    recoilMult = 0.004;
-                }
+//                if (getVelocity() >= currentTargetVelocity - 90) {
+                    stopper.setPosition(passBall);
+                    if (distance <= 90) {
+                        im.setPower(0.75);
+                        recoilMult = 0.003;
+                    }
+                    if (distance <= 120 && distance > 90) {
+                        im.setPower(0.5);
+                        recoilMult = 0.018;
+                    } else if (distance < 120) {
+                        im.setPower(0.75);
+                        recoilMult = 0.003;
+                    }
+//                } else{
+//                    im.setPower(0);
+//                    stopper.setPosition(holdBall);
+//                }
             }
 
             if (distance <= 120) {
@@ -356,7 +360,7 @@ public class LaunchSystem {
 
         return false;
     }
-    public static double velocityDifference = 95;//was 60
+    public static double velocityDifference = 70;//was 60
     public void fullStop() { isLaunching = false; lm1.setVelocity(0);}
     public double getVelocity() { return (lm1.getVelocity()); }
     public double getVelocity1() { return lm1.getVelocity(); }

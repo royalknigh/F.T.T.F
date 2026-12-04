@@ -535,7 +535,7 @@ public class AutoRedUpFull2Tilts extends OpMode {
         TeleBioRed.startPose = follower.getPose();
     }
     public static double speedCalculatorAuto(double x) {
-        speedAuto =  0.0656205*(x*x)+0.27891*x+1773.22671+55; //0.0656205*(x*x)+0.27891*x+1773.22671
+        speedAuto =  0.00536*x*x*x*x-0.967733*x*x*x+64.286*x*x-1853.90667*x+21397; //0.0656205*(x*x)+0.27891*x+1773.22671
         LaunchSystem.idleVelocity = speedAuto;
         return speedAuto;
     }
