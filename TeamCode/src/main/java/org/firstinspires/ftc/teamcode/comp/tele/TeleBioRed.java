@@ -47,7 +47,7 @@ public class TeleBioRed extends OpMode {
     public void init() {
 
         follower = Constants.createFollower(hardwareMap);
-        follower.setStartingPose(new Pose(9, 9, Math.toRadians(180)));
+        follower.setStartingPose(new Pose(11, 99, Math.toRadians(-11)));
         follower.update();
         limelight = hardwareMap.get(Limelight3A.class, "limelight");
         limelight.setPollRateHz(100);
@@ -318,7 +318,7 @@ public class TeleBioRed extends OpMode {
     public static double speedVelocityGain = 3;
 
     public static void speedCalculator(double x) {
-        speed = 0.00536*x*x*x*x-0.967733*x*x*x+64.286*x*x-1853.90667*x+21397;
+        speed = 0.00536*x*x*x*x-0.967733*x*x*x+64.286*x*x-1853.90667*x+21397+35;
         LaunchSystem.idleVelocity = speed;
     }
 
@@ -330,7 +330,7 @@ public class TeleBioRed extends OpMode {
             Pose goalPose
     ) {
         if (!testing)
-            speed = 0.00536*x*x*x*x-0.967733*x*x*x+64.286*x*x-1853.90667*x+21397;
+            speed = 0.00536*x*x*x*x-0.967733*x*x*x+64.286*x*x-1853.90667*x+21397+35;
 
         double dx = goalPose.getX() - robotPose.getX();
         double dy = goalPose.getY() - robotPose.getY();

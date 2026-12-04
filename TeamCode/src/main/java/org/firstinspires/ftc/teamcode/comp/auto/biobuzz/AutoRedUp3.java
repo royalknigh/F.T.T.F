@@ -1,6 +1,6 @@
-package org.firstinspires.ftc.teamcode.comp.auto;
+package org.firstinspires.ftc.teamcode.comp.auto.biobuzz;
 
-import static org.firstinspires.ftc.teamcode.comp.auto.AutoRedUp1.speedAuto;
+import static org.firstinspires.ftc.teamcode.comp.auto.biobuzz.AutoRedUp1.speedAuto;
 import static org.firstinspires.ftc.teamcode.configs.LaunchSystem.holdBall;
 
 import com.bylazar.configurables.annotations.Configurable;
@@ -474,7 +474,7 @@ public class AutoRedUp3 extends OpMode {
         TeleBioRed.startPose = follower.getPose();
     }
     public static double speedCalculatorAuto(double x) {
-        speedAuto = 0.00536*x*x*x*x-0.967733*x*x*x+64.286*x*x-1853.90667*x+21397;
+        speedAuto = 0.00536*x*x*x*x-0.967733*x*x*x+64.286*x*x-1853.90667*x+21397+35;
         LaunchSystem.idleVelocity = speedAuto;
         return speedAuto;
     }

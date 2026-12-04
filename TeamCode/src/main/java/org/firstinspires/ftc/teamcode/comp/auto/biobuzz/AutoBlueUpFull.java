@@ -1,7 +1,7 @@
 
-package org.firstinspires.ftc.teamcode.comp.auto;
+package org.firstinspires.ftc.teamcode.comp.auto.biobuzz;
 
-import static org.firstinspires.ftc.teamcode.comp.auto.AutoRedUp1.speedAuto;
+import static org.firstinspires.ftc.teamcode.comp.auto.biobuzz.AutoRedUp1.speedAuto;
 import static org.firstinspires.ftc.teamcode.comp.tele.TeleBioRed.rampUp;
 import static org.firstinspires.ftc.teamcode.configs.Configuration.ramp2;
 import static org.firstinspires.ftc.teamcode.configs.LaunchSystem.holdBall;
@@ -51,7 +51,7 @@ public class AutoBlueUpFull extends OpMode {
     private final Pose lansareUp = new Pose(89, 121, Math.toRadians(-100));
     private final Pose parcare1 = new Pose(128, 26, Math.toRadians(45));
     private final Pose parcare2 = new Pose(134, 45, Math.toRadians(180));
-    private final Pose parcareParcare = new Pose(133, 45, Math.toRadians(180));
+    private final Pose parcareParcare = new Pose(131, 45, Math.toRadians(180));
     private final Pose parcareCorectare = new Pose(125, 74, Math.toRadians(-90));
     private final Pose verificareTiltPoseFlower = new Pose(100, 19, Math.toRadians(120));
 
@@ -535,7 +535,7 @@ public class AutoBlueUpFull extends OpMode {
     }
 
     public static double speedCalculatorAuto(double x) {
-        speedAuto = 0.00536*x*x*x*x-0.967733*x*x*x+64.286*x*x-1853.90667*x+21397;
+        speedAuto = 0.00536*x*x*x*x-0.967733*x*x*x+64.286*x*x-1853.90667*x+21397+35;
         LaunchSystem.idleVelocity = speedAuto;
         return speedAuto;
     }

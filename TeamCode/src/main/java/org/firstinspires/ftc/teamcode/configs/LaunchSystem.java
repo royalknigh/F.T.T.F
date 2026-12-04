@@ -71,7 +71,7 @@ public class LaunchSystem {
 
     //BIOBUZZ
     public static final Pose redHiveUp = new Pose(59, 58);
-    public static final Pose redHiveUpAuto = new Pose(56, 65);
+    public static final Pose redHiveUpAuto = new Pose(59, 58);
     public static final Pose redHiveDownAuto = new Pose(62, 84);
     public static final Pose redHiveDown = new Pose(62.5, 85);
     public static final Pose blueHiveUp = new Pose(85, 85);

@@ -1,7 +1,6 @@
 
-package org.firstinspires.ftc.teamcode.comp.auto;
+package org.firstinspires.ftc.teamcode.comp.auto.biobuzz;
 
-import static org.firstinspires.ftc.teamcode.comp.tele.TeleBioRed.rampDown;
 import static org.firstinspires.ftc.teamcode.comp.tele.TeleBioRed.rampUp;
 import static org.firstinspires.ftc.teamcode.configs.Configuration.ramp2;
 import static org.firstinspires.ftc.teamcode.configs.LaunchSystem.holdBall;
@@ -303,7 +302,7 @@ public class AutoRedDown1 extends OpMode {
     }
 
     public static void speedCalculator(double x) {
-        speedAuto = 0.00536*x*x*x*x-0.967733*x*x*x+64.286*x*x-1853.90667*x+21397;
+        speedAuto = 0.00536*x*x*x*x-0.967733*x*x*x+64.286*x*x-1853.90667*x+21397+35;
         LaunchSystem.idleVelocity = speedAuto;
     }
     @Override
