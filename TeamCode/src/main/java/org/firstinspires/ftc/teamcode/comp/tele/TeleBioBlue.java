@@ -159,7 +159,7 @@ public class TeleBioBlue extends OpMode {
         double currentDist =
                 launchSystem.returnDistance(follower.getPose());
 
-        if(!testing) {
+//        if(!testing) {
             if (follower.getPose().getY() < 70) {
                 speedCalculator(
                         currentDist,
@@ -177,7 +177,7 @@ public class TeleBioBlue extends OpMode {
                         LaunchSystem.blueHiveUp
                 );
             }
-        }
+//        }
         // Servo control
         if (!launchSystem.isLaunching()) {
             if (testing) {

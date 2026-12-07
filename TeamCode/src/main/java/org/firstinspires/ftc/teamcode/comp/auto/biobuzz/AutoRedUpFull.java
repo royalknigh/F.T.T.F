@@ -135,7 +135,7 @@ public class AutoRedUpFull extends OpMode {
 
         preload = follower.pathBuilder()
                 .addPath(new BezierCurve(flower1, new Pose(45, 109), parcare1))
-                .addParametricCallback(0.1, () -> isDown=false)
+//                .addParametricCallback(0.3, () -> isDown=false)
                 .addParametricCallback(0.8, () -> configuration.intakeMotor.setPower(1))
                 .addParametricCallback(0.5, () -> follower.setMaxPower(0.7))
                 .setLinearHeadingInterpolation(Math.toRadians(180), Math.toRadians(-150))
@@ -148,7 +148,7 @@ public class AutoRedUpFull extends OpMode {
 
         verificareTiltFlower = follower.pathBuilder()
                 .addPath(new BezierLine(flower2, verificareTiltPoseFlower))
-                .addParametricCallback(0.9, () -> isDown=false)
+//                .addParametricCallback(0.9, () -> isDown=false)
                 .setLinearHeadingInterpolation(flower2.getHeading(), verificareTiltPoseFlower.getHeading())
                 .build();
 
@@ -446,8 +446,8 @@ public class AutoRedUpFull extends OpMode {
             case 10:
                 if (!follower.isBusy()) {
                     follower.setMaxPower(1);
+                    endTracking=true;
                     hasStartedLaunch = false;
-                    launchSystem.setGoalPose(new Pose(24, 99));
                     setPathState(-1);
                 }
                 break;
@@ -510,11 +510,16 @@ public class AutoRedUpFull extends OpMode {
         double currentDist = launchSystem.returnDistance(follower.getPose());
         configuration.marco.setPosition(TeleBioRed.angleCalculator(currentDist));
         autonomousPathUpdate();
+        if (!endTracking) {
+            if (follower.getPose().getY() > 70)
+                launchSystem.setGoalPose(LaunchSystem.redHiveDownAuto);
+            else
+                launchSystem.setGoalPose(LaunchSystem.redHiveUpAuto);
+        }
+        else{
+            launchSystem.setGoalPose(new Pose(24, 99));
+        }
 
-        if (follower.getPose().getY() > 70)
-            launchSystem.setGoalPose(LaunchSystem.redHiveDownAuto);
-        else
-            launchSystem.setGoalPose(LaunchSystem.redHiveUpAuto);
 
         telemetry.addData("Okay: ", okay);
         telemetry.addData("lm1:", launchSystem.getVelocity1());

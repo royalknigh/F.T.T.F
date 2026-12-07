@@ -33,6 +33,7 @@ public class AutoRedDown1 extends OpMode {
     public boolean isDown;
     public double rampPos;
     private int pathState = 0;
+    public boolean endTracking=false;
     static double speedAuto;
     //    private final Pose startPose = new Pose(9, 9, Math.toRadians(180));
 //    private final Pose scorePose = new Pose(83, 21, Math.toRadians(70));
@@ -120,12 +121,19 @@ public class AutoRedDown1 extends OpMode {
         ramp(isDown);
         follower.update();
         launchSystem.updateTurret(follower.getPose(), follower.getVelocity().getXComponent(), follower.getVelocity().getYComponent());
-
         double currentDist = launchSystem.returnDistance(follower.getPose());
         angle = TeleBioRed.angleCalculator(currentDist);
         configuration.marco.setPosition(angle);
-        tilt = LimelightController.checkTilt(limelight, blue, telemetry);
         autonomousPathUpdate();
+        if (!endTracking) {
+            if (follower.getPose().getY() > 70)
+                launchSystem.setGoalPose(LaunchSystem.redHiveDownAuto);
+            else
+                launchSystem.setGoalPose(LaunchSystem.redHiveUpAuto);
+        }
+        else{
+            launchSystem.setGoalPose(new Pose(24, 117));
+        }
         telemetry.addData("x: ", follower.getPose().getX());
         telemetry.addData("y: ", follower.getPose().getY());
         telemetry.addData("Angle:", angle);
@@ -165,12 +173,16 @@ public class AutoRedDown1 extends OpMode {
                         follower.followPath(flowerB);
                         hasStartedLaunch= false;
                         launchTimer.reset();
-                        setPathState(2);}
+                        setPathState(2);
+                    }
                     } // trage -> floare
-                    else if(launchTimer1.seconds()>=27){
-                        follower.setMaxPower(1);
-                    follower.followPath(parking);
-                    setPathState(-1);}
+                        else if(launchTimer1.seconds()>=27){
+                            follower.setMaxPower(1);
+                            endTracking=true;
+
+                        follower.followPath(parking);
+                        setPathState(-1);
+                    }
                 }
                 break;
             case 2:
@@ -192,6 +204,7 @@ public class AutoRedDown1 extends OpMode {
                     }
                     else if(launchTimer1.seconds()>=27){
                         follower.setMaxPower(1);
+                        endTracking=true;
                         follower.followPath(parking);
                         setPathState(-1);}
                 }
@@ -209,7 +222,8 @@ public class AutoRedDown1 extends OpMode {
 
                         else if(launchTimer1.seconds()>=27){
                         follower.setMaxPower(1);
-                        follower.followPath(parking);
+                            endTracking=true;
+                            follower.followPath(parking);
                         setPathState(-1);}
                 }
                 break;
@@ -230,6 +244,8 @@ public class AutoRedDown1 extends OpMode {
                     }
                     else{
                         follower.setMaxPower(1);
+                        endTracking=true;
+
                         follower.followPath(parking);
                         setPathState(-1);}
                     }
@@ -239,7 +255,9 @@ public class AutoRedDown1 extends OpMode {
             case 5:
                 if (!follower.isBusy() && launchTimer.seconds()>0.5) {
                         follower.setMaxPower(1);
-                        follower.followPath(parking);
+                    endTracking=true;
+
+                    follower.followPath(parking);
                         setPathState(-1);
                 }
         }
@@ -250,7 +268,7 @@ public class AutoRedDown1 extends OpMode {
         pathTimer.resetTimer();
     }
     public static double speedCalculatorAuto(double x) {
-        speedAuto = 0.0656205*(x*x)+0.27891*x+1773.22671+35;
+        speedAuto =  0.00536*x*x*x*x-0.967733*x*x*x+64.286*x*x-1853.90667*x+21397+35;
         LaunchSystem.idleVelocity = speedAuto;
         return speedAuto;
     }
@@ -263,7 +281,7 @@ public class AutoRedDown1 extends OpMode {
         pathTimer = new Timer();
         follower = Constants.createFollower(hardwareMap);
         follower.setStartingPose(start);
-        launchSystem = new LaunchSystem(new Configuration(hardwareMap), LaunchSystem.redHiveUp);
+        launchSystem = new LaunchSystem(new Configuration(hardwareMap), LaunchSystem.redHiveDown);
         launchSystem.setGoalPose(LaunchSystem.redHiveDown);
         configuration.marco.setPosition(0.3);
         configuration.ramp1.setPosition(rampUp);

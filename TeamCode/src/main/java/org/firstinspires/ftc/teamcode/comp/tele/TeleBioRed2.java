@@ -45,7 +45,7 @@ public class TeleBioRed2 extends OpMode {
     public void init() {
 
         follower = Constants.createFollower(hardwareMap);
-        follower.setStartingPose(new Pose(8, 120, Math.toRadians(0)));
+        follower.setStartingPose(new Pose(9, 117, Math.toRadians(0)));
         follower.update();
         limelight = hardwareMap.get(Limelight3A.class, "limelight");
         limelight.setPollRateHz(100);

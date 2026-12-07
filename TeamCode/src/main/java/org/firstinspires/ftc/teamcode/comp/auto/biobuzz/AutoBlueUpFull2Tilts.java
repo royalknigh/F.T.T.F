@@ -39,6 +39,7 @@ public class AutoBlueUpFull2Tilts extends OpMode {
     private boolean checkShooting=false;
     private boolean cyberlis76=false;
     public double rampPos;
+    private boolean endTracking=false;
 
     // Both horizontal and vertical mirroring applied
 
@@ -201,7 +202,7 @@ public class AutoBlueUpFull2Tilts extends OpMode {
                 .addParametricCallback(0.767, () -> configuration.intakeMotor.setPower(0))
                 .setLinearHeadingInterpolation(flower2.getHeading(), parcare2.getHeading())
                 .addPath(new BezierLine(parcareCorectare, parcareParcare))
-                .setLinearHeadingInterpolation(parcare2.getHeading(), Math.toRadians(169))
+                .setLinearHeadingInterpolation(parcare2.getHeading(), parcareParcare.getHeading())
                 .build();
     }
 
@@ -430,8 +431,9 @@ public class AutoBlueUpFull2Tilts extends OpMode {
                         follower.setMaxPower(1);
                         hasStartedLaunch = false;
                         if (launchTimer.milliseconds() >= 225) {
-//                            launchSystem.setGoalPose(new Pose(120, 74));
+                            endTracking=true;
                             follower.followPath(parcareFloare);
+                            launchSystem.setGoalPose(new Pose(120, 45));
                             setPathState(-1);
                         }
                     }
@@ -496,12 +498,15 @@ public class AutoBlueUpFull2Tilts extends OpMode {
         double currentDist = launchSystem.returnDistance(follower.getPose());
         configuration.marco.setPosition(TeleBioRed.angleCalculator(currentDist));
         autonomousPathUpdate();
-
-        if (follower.getPose().getY() > 70)
-            launchSystem.setGoalPose(LaunchSystem.blueHiveUp);
-        else
-            launchSystem.setGoalPose(LaunchSystem.blueHiveDownAuto);
-
+        if(!endTracking) {
+            if (follower.getPose().getY() > 70)
+                launchSystem.setGoalPose(LaunchSystem.blueHiveUp);
+            else
+                launchSystem.setGoalPose(LaunchSystem.blueHiveDownAuto);
+        }
+        else{
+            launchSystem.setGoalPose(new Pose(120, 45));
+        }
         telemetry.addData("Okay: ", okay);
         telemetry.addData("lm1:", launchSystem.getVelocity1());
         telemetry.addData("speed: ", speedCalculatorAuto(launchSystem.returnDistance(follower.getPose())));

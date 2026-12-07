@@ -37,6 +37,7 @@ public class AutoBlueUpFull extends OpMode {
     private boolean tilt=false;
     private boolean okay;
     private boolean checkShooting=false;
+    private boolean endTracking=false;
     private boolean cyberlis76=false;
     public double rampPos;
 
@@ -147,7 +148,7 @@ public class AutoBlueUpFull extends OpMode {
 
         verificareTiltFlower = follower.pathBuilder()
                 .addPath(new BezierLine(flower2, verificareTiltPoseFlower))
-                .addParametricCallback(0.9, () -> isDown=false)
+//                .addParametricCallback(0.9, () -> isDown=false)
                 .setLinearHeadingInterpolation(flower2.getHeading(), verificareTiltPoseFlower.getHeading())
                 .build();
 
@@ -446,7 +447,7 @@ public class AutoBlueUpFull extends OpMode {
                 if (!follower.isBusy()) {
                         follower.setMaxPower(1);
                         hasStartedLaunch = false;
-                        launchSystem.setGoalPose(new Pose(120, 45));
+                        endTracking=true;
                         setPathState(-1);
                 }
                 break;
@@ -509,11 +510,15 @@ public class AutoBlueUpFull extends OpMode {
         double currentDist = launchSystem.returnDistance(follower.getPose());
         configuration.marco.setPosition(TeleBioRed.angleCalculator(currentDist));
         autonomousPathUpdate();
-
+        if(!endTracking){
         if (follower.getPose().getY() > 70)
             launchSystem.setGoalPose(LaunchSystem.blueHiveUp);
         else
             launchSystem.setGoalPose(LaunchSystem.blueHiveDownAuto);
+        }
+        else{
+            launchSystem.setGoalPose(new Pose(120, 45));
+        }
 
         telemetry.addData("Okay: ", okay);
         telemetry.addData("lm1:", launchSystem.getVelocity1());
@@ -535,7 +540,7 @@ public class AutoBlueUpFull extends OpMode {
     }
 
     public static double speedCalculatorAuto(double x) {
-        speedAuto = 0.00536*x*x*x*x-0.967733*x*x*x+64.286*x*x-1853.90667*x+21397+35;
+        speedAuto = 0.00536*x*x*x*x-0.967733*x*x*x+64.286*x*x-1853.90667*x+21397;
         LaunchSystem.idleVelocity = speedAuto;
         return speedAuto;
     }
